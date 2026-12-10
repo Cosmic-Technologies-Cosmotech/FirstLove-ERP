@@ -1,632 +1,149 @@
-
-@extends('layouts.app')
-<style>
-  .svgs {
-      width: 40px;
-      height: 40px;
-  }
-</style>
-
-
-@section('title', 'Bacenta')
-
-@section('header')
-    Bacenta
-@endsection     
+@extends('layouts.dashboard')
 
 @section('content')
-    <!-- Content Section -->
-    <body>
-        <div id="app">    
-          <section class="is-title-bar">
-            <div
-              class="flex flex-col md:flex-row items-center justify-between space-y-6 md:space-y-0"
-            >
-              <ul>
-                <li>Admin</li>
-                <li>{{ $pageTitle }}</li>
-              </ul>
-              {{-- <a
-                href="https://justboil.me/"
-                onclick="alert('Coming soon'); return false"
-                target="_blank"
-                class="button blue"
-              >
-                <span class="icon"
-                  ><i class="mdi mdi-credit-card-outline"></i
-                ></span>
-                <span>Premium Demo</span>
-              </a> --}}
-            </div>
-          </section>
-    
-          {{-- <section class="is-hero-bar">
-            <div
-              class="flex flex-col md:flex-row items-center justify-between space-y-6 md:space-y-0"
-            >
-              <h1 class="title">Dashboard</h1>
-              <button class="button light">Button</button>
-            </div>
-          </section> --}}
-    
-          <section class="section main-section">
-            <div class="grid gap-6 grid-cols-1 md:grid-cols-3 mb-6">
-              <div class="card">
-                <div class="card-content">
-                  <div class="flex items-center justify-between">
-                    <div class="widget-label">
-                      <h3>Total Members</h3>
-                      <h1>{{ $members_count }}</h1>
-                    </div>
-                    <span class="icon widget-icon text-green-500"
-                      ><i class="mdi mdi-account-multiple mdi-48px"></i
-                    ></span>
-                  </div>
-                </div>
-              </div>
-              <div class="card">
-                <div class="card-content">
-                  <div class="flex items-center justify-between">
-                    <div class="widget-label">
-                      <h3>Total Bacentas</h3>
-                      <h1>{{ $bacenta_count }}</h1>
-                    </div>
-                    <span class="icon widget-icon text-blue-500"
-                      ><i class="mdi mdi-church mdi-48px"></i
-                    ></span>
-                  </div>
-                </div>
-              </div>
-    
-              <div class="card">
-                <div class="card-content">
-                  <div class="flex items-center justify-between">
-                    <div class="widget-label">
-                      <h3>Total Sontas</h3>
-                      <h1>{{ $sonta_count }}</h1>
-                    </div>
-                    <span class="icon widget-icon text-red-500"
-                      ><i class="mdi mdi-microphone-variant mdi-48px"></i
-                    ></span>
-                  </div>
-                </div>
-              </div>
+<div class="db-page-heading">
+    <div>
+        <p class="db-eyebrow"><span></span> {{ $isAdmin ? 'CHURCH OVERVIEW' : 'BACENTA OVERVIEW' }}</p>
+        <h1>{{ $isAdmin ? 'Your church, at a glance.' : 'Your Bacenta, at a glance.' }}</h1>
+        <p>A little care goes a long way. Here is how your family is growing.</p>
+    </div>
+    <span class="db-today"><x-dashboard-icon name="calendar"/>{{ $today->format('l, d M Y') }}</span>
+</div>
 
-              <div class="card">
-                <div class="card-content">
-                  <h2 class="text-2xl ml-2 mb-2">Birthdays</h2>
-                  @forelse($upcoming_birthdays as $upcoming_birthday)
-                    <div class="flex align-center justify-between mb-3">
-                      <div class="flex gap-1">
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="svgs">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                            </svg>
-                                                  
-                          <div class="mt-1 mr-3">
-                              <p class="text-xs font-bold">{{ $upcoming_birthday->first_name }} {{ Str::limit($upcoming_birthday->last_name, 5) }}</p>
-                              <span class="text-xs text-gray-400">{{ $upcoming_birthday->bacenta->bacenta_name }}</span>
-                          </div>
-                      </div>
-                      
-                      <div class="flex bg-gray-300 px-3 py-2 gap-1 align-center rounded-md">
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 svgs">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.871c1.355 0 2.697.056 4.024.166C17.155 8.51 18 9.473 18 10.608v2.513M15 8.25v-1.5m-6 1.5v-1.5m12 9.75-1.5.75a3.354 3.354 0 0 1-3 0 3.354 3.354 0 0 0-3 0 3.354 3.354 0 0 1-3 0 3.354 3.354 0 0 0-3 0 3.354 3.354 0 0 1-3 0L3 16.5m15-3.379a48.474 48.474 0 0 0-6-.371c-2.032 0-4.034.126-6 .371m12 0c.39.049.777.102 1.163.16 1.07.16 1.837 1.094 1.837 2.175v5.169c0 .621-.504 1.125-1.125 1.125H4.125A1.125 1.125 0 0 1 3 20.625v-5.17c0-1.08.768-2.014 1.837-2.174A47.78 47.78 0 0 1 6 13.12M12.265 3.11a.375.375 0 1 1-.53 0L12 2.845l.265.265Zm-3 0a.375.375 0 1 1-.53 0L9 2.845l.265.265Zm6 0a.375.375 0 1 1-.53 0L15 2.845l.265.265Z" />
-                            </svg> 
-                          <span class="text-sm mt-1">{{ \Carbon\Carbon::parse($upcoming_birthday->dob)->format('M d') }}</span>
-                      </div>
-                  </div>
-                  @empty
-                  <div class="mt-1 mr-3"> 
-                    <p class="text-xs font-bold">No upcoming birthdays</p>
-                  </div>
-                  @endforelse
-                </div>
-              </div>
-            </div>
-    
-            <div class="card mb-6">
-              <header class="card-header">
-                <p class="card-header-title">
-                  <span class="icon"><i class="mdi mdi-finance"></i></span>
-                  Performance
-                </p>
-                <a href="#" class="card-header-icon">
-                  <span class="icon"><i class="mdi mdi-reload"></i></span>
-                </a>
-              </header>
-              <div class="card-content">
-                <div class="chart-area">
-                  <div class="h-full">
-                    <div class="chartjs-size-monitor">
-                      <div class="chartjs-size-monitor-expand">
-                        <div></div>
-                      </div>
-                      <div class="chartjs-size-monitor-shrink">
-                        <div></div>
-                      </div>
+<div class="db-toolbar">
+    <div class="db-context"><span class="db-context-dot"></span> {{ $isAdmin ? 'Church-wide overview' : 'Your Bacenta only' }}<span class="db-context-divider">/</span> <strong>{{ $newThisMonth }}</strong> registered this month</div>
+    <div class="db-actions">
+        <a class="db-button db-button-secondary" href="{{ route($isAdmin ? 'attendance.record' : 'membership.index') }}"><x-dashboard-icon name="chart"/>Record attendance</a>
+        <a class="db-button db-button-primary" href="{{ route($isAdmin ? 'member.create' : 'members.create') }}"><x-dashboard-icon name="plus"/>Add member</a>
+    </div>
+</div>
+
+<section class="db-metrics" aria-label="Membership and attendance statistics">
+    <a class="db-metric db-metric-featured" href="{{ route($isAdmin ? 'member.index' : 'members.index') }}">
+        <div class="db-metric-label">Total members <span class="db-metric-icon"><x-dashboard-icon name="members"/></span></div>
+        <strong class="db-metric-value">{{ number_format($totalMembers) }}</strong>
+        <div class="db-metric-foot"><span class="db-stat-badge">+{{ number_format($newThisMonth) }}</span> registered in {{ $today->format('F') }} <span class="db-metric-arrow">↗</span></div>
+    </a>
+    <a class="db-metric" href="{{ route($isAdmin ? 'bacenta.index' : 'members.index') }}">
+        <div class="db-metric-label">{{ $isAdmin ? 'Active Bacentas' : 'Your active Bacenta' }} <span class="db-metric-icon db-icon-sage"><x-dashboard-icon name="groups"/></span></div>
+        <strong class="db-metric-value">{{ number_format($activeGroups) }}</strong>
+        <div class="db-metric-foot">{{ number_format($totalGroups) }} {{ $isAdmin ? 'groups across our church' : 'group in your account' }} <span class="db-metric-arrow">↗</span></div>
+    </a>
+    <a class="db-metric" href="{{ route($isAdmin ? 'ministry.index' : 'members.index') }}">
+        <div class="db-metric-label">Active Sontas <span class="db-metric-icon db-icon-sand"><x-dashboard-icon name="heart"/></span></div>
+        <strong class="db-metric-value">{{ number_format($activeMinistries) }}</strong>
+        <div class="db-metric-foot">{{ number_format($totalMinistries) }} ministries {{ $isAdmin ? 'in total' : 'with your members' }} <span class="db-metric-arrow">↗</span></div>
+    </a>
+    <div class="db-metric">
+        <div class="db-metric-label">Reported attendance <span class="db-metric-icon db-icon-lilac"><x-dashboard-icon name="chart"/></span></div>
+        <strong class="db-metric-value">{{ $latestMembership !== null ? number_format($latestMembership) : '—' }}</strong>
+        <div class="db-metric-foot">{{ $latestDate ? $latestDate->format('d M Y') : 'Awaiting the first report' }}<span class="db-small-dot"></span> Membership</div>
+    </div>
+</section>
+
+<div class="db-content-grid">
+    <section class="db-panel db-chart-panel" aria-labelledby="attendance-heading">
+        <div class="db-panel-heading">
+            <div><p class="db-eyebrow">GROWING TOGETHER</p><h2 id="attendance-heading">Attendance overview</h2></div>
+            @if ($services->isNotEmpty())
+                <form class="db-service-filter" action="{{ route('dashboard') }}" method="GET">
+                    <label class="db-sr-only" for="dashboard-service">Service for attendance statistics</label>
+                    <select id="dashboard-service" name="service_id">
+                        @foreach ($services as $service)
+                            <option value="{{ $service->id }}" @selected($selectedService?->id === $service->id)>{{ $service->name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" aria-label="Apply service filter"><x-dashboard-icon name="arrow"/></button>
+                </form>
+            @endif
+        </div>
+        <p class="db-panel-description">Reported member counts for the last {{ $history->count() ?: '8' }} recorded service dates.</p>
+        @if ($history->isNotEmpty())
+            <div class="db-chart-summary"><strong>{{ number_format($averageAttendance) }}</strong><span>average per recorded service</span><span class="db-chart-legend"><i></i> Membership</span></div>
+            <div class="db-chart" role="group" aria-label="Membership attendance by service date">
+                <div class="db-chart-axis" aria-hidden="true"><span>{{ number_format($chartMax) }}</span><span>{{ number_format($chartMax / 2) }}</span><span>0</span></div>
+                <div class="db-chart-plot">
+                    <div class="db-chart-grid" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <div class="db-chart-bars">
+                        @foreach ($history as $point)
+                            <a class="db-chart-column {{ $loop->last ? 'is-latest' : '' }}" href="{{ route($isAdmin ? 'attendance.present-members' : 'membership.present-members', ['service_id' => $selectedService->id, 'service_date' => $point['date']]) }}" aria-label="{{ $point['label'] }}: {{ $point['total'] }} reported members. View attendance.">
+                                <div class="db-chart-bar-area"><span class="db-chart-bar" style="--bar-height: {{ $point['total'] / $chartMax * 100 }}%"><strong>{{ number_format($point['total']) }}</strong></span></div>
+                                <span class="db-chart-date">{{ $point['label'] }}</span>
+                            </a>
+                        @endforeach
                     </div>
-                    <canvas
-                      id="big-line-chart"
-                      width="2992"
-                      height="1000"
-                      class="chartjs-render-monitor block"
-                      style="height: 400px; width: 1197px"
-                    ></canvas>
-                  </div>
                 </div>
-              </div>
             </div>
-    
-            <div class="notification blue">
-              <div
-                class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0"
-              >
-                <div>
-                  <span class="icon"><i class="mdi mdi-buffer"></i></span>
-                  <b>Responsive table</b>
-                </div>
-                <button
-                  type="button"
-                  class="button small textual --jb-notification-dismiss"
-                >
-                  Dismiss
-                </button>
-              </div>
+            <p class="db-chart-note">Each bar is a submitted service date. Unreported dates are not shown as zero.</p>
+        @else
+            <div class="db-empty db-chart-empty"><span class="db-empty-icon"><x-dashboard-icon name="chart"/></span><h3>{{ $selectedService ? 'Your story starts here.' : 'Set up your first service.' }}</h3><p>{{ $selectedService ? 'Attendance trends will appear when membership reports are submitted for this service.' : 'Create a service to start bringing your attendance reports together.' }}</p>
+                <a class="db-text-link" href="{{ route($isAdmin ? ($selectedService ? 'attendance.index' : 'service.index') : 'membership.index') }}">{{ $selectedService ? 'Go to attendance' : ($isAdmin ? 'Manage services' : 'Go to attendance') }} <x-dashboard-icon name="arrow"/></a>
             </div>
-    
-            <div class="card has-table">
-              <header class="card-header">
-                <p class="card-header-title">
-                  <span class="icon"><i class="mdi mdi-account-multiple"></i></span>
-                  Clients
-                </p>
-                <a href="#" class="card-header-icon">
-                  <span class="icon"><i class="mdi mdi-reload"></i></span>
-                </a>
-              </header>
-              <div class="card-content">
-                <table>
-                  <thead>
-                    <tr>
-                      <th></th>
-                      <th>Name</th>
-                      <th>Company</th>
-                      <th>City</th>
-                      <th>Progress</th>
-                      <th>Created</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/rebecca-bauch.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Rebecca Bauch</td>
-                      <td data-label="Company">Daugherty-Daniel</td>
-                      <td data-label="City">South Cory</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="79">79</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Oct 25, 2021"
-                          >Oct 25, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/felicita-yundt.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Felicita Yundt</td>
-                      <td data-label="Company">Johns-Weissnat</td>
-                      <td data-label="City">East Ariel</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="67">67</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Jan 8, 2021"
-                          >Jan 8, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/mr-larry-satterfield-v.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Mr. Larry Satterfield V</td>
-                      <td data-label="Company">Hyatt Ltd</td>
-                      <td data-label="City">Windlerburgh</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="16">16</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Dec 18, 2021"
-                          >Dec 18, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/mr-broderick-kub.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Mr. Broderick Kub</td>
-                      <td data-label="Company">Kshlerin, Bauch and Ernser</td>
-                      <td data-label="City">New Kirstenport</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="71">71</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Sep 13, 2021"
-                          >Sep 13, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/barry-weber.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Barry Weber</td>
-                      <td data-label="Company">
-                        Schulist, Mosciski and Heidenreich
-                      </td>
-                      <td data-label="City">East Violettestad</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="80">80</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Jul 24, 2021"
-                          >Jul 24, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/bert-kautzer-md.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Bert Kautzer MD</td>
-                      <td data-label="Company">Gerhold and Sons</td>
-                      <td data-label="City">Mayeport</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="62">62</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Mar 30, 2021"
-                          >Mar 30, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/lonzo-steuber.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Lonzo Steuber</td>
-                      <td data-label="Company">Skiles Ltd</td>
-                      <td data-label="City">Marilouville</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="17">17</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Feb 12, 2021"
-                          >Feb 12, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/jonathon-hahn.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Jonathon Hahn</td>
-                      <td data-label="Company">Flatley Ltd</td>
-                      <td data-label="City">Billiemouth</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="74">74</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Dec 30, 2021"
-                          >Dec 30, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/ryley-wuckert.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Ryley Wuckert</td>
-                      <td data-label="Company">Heller-Little</td>
-                      <td data-label="City">Emeraldtown</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="54">54</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Jun 28, 2021"
-                          >Jun 28, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="image-cell">
-                        <div class="image">
-                          <img
-                            src="https://avatars.dicebear.com/v2/initials/sienna-hayes.svg"
-                            class="rounded-full"
-                          />
-                        </div>
-                      </td>
-                      <td data-label="Name">Sienna Hayes</td>
-                      <td data-label="Company">Conn, Jerde and Douglas</td>
-                      <td data-label="City">Jonathanfort</td>
-                      <td data-label="Progress" class="progress-cell">
-                        <progress max="100" value="55">55</progress>
-                      </td>
-                      <td data-label="Created">
-                        <small class="text-gray-500" title="Mar 7, 2021"
-                          >Mar 7, 2021</small
-                        >
-                      </td>
-                      <td class="actions-cell">
-                        <div class="buttons right nowrap">
-                          <button
-                            class="button small green --jb-modal"
-                            data-target="sample-modal-2"
-                            type="button"
-                          >
-                            <span class="icon"><i class="mdi mdi-eye"></i></span>
-                          </button>
-                          <button
-                            class="button small red --jb-modal"
-                            data-target="sample-modal"
-                            type="button"
-                          >
-                            <span class="icon"
-                              ><i class="mdi mdi-trash-can"></i
-                            ></span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
+        @endif
+    </section>
+
+    <section class="db-snapshot" aria-labelledby="snapshot-heading">
+        <div class="db-panel-heading"><div><p class="db-eyebrow">THE LATEST PICTURE</p><h2 id="snapshot-heading">Service snapshot</h2></div><span class="db-snapshot-icon"><x-dashboard-icon name="calendar"/></span></div>
+        <p class="db-snapshot-service">{{ $selectedService?->name ?? 'No service configured' }}</p>
+        <p class="db-snapshot-date">{{ $latestDate ? $latestDate->format('l, d F Y') : 'No reports submitted yet' }}</p>
+        <dl class="db-snapshot-values">
+            <div><dt>Membership attendance</dt><dd>{{ $latestMembership !== null ? number_format($latestMembership) : '—' }}</dd></div>
+            @if ($isAdmin)
+                <div><dt>Usher headcount</dt><dd>{{ $latestHeadcount !== null ? number_format($latestHeadcount) : '—' }}</dd></div>
+            @endif
+            <div><dt>Busing attendance</dt><dd>{{ $latestBusing !== null ? number_format($latestBusing) : '—' }}</dd></div>
+        </dl>
+        <div class="db-reporting">
+            <div><span>Bacenta reports received</span><strong>{{ $reportedGroups }} / {{ $activeGroups }}</strong></div>
+            <progress value="{{ $reportedGroups }}" max="{{ max(1, $activeGroups) }}" aria-label="{{ $reportedGroups }} of {{ $activeGroups }} currently active Bacentas have submitted membership reports"></progress>
+            <p>{{ $latestDate ? ($activeGroups > 0 ? $reportingPercent.'% of currently active Bacentas have reported.' : 'No active Bacentas configured.') : 'Awaiting the first service report.' }}</p>
+        </div>
+        <p class="db-snapshot-note">— means not recorded. Counts are separate measures and should not be added together.</p>
+    </section>
+
+    <section class="db-panel db-members-panel" aria-labelledby="members-heading">
+        <div class="db-panel-heading"><div><p class="db-eyebrow">PEOPLE AT THE HEART</p><h2 id="members-heading">Recently registered</h2></div><a class="db-text-link" href="{{ route($isAdmin ? 'member.index' : 'members.index') }}">View all <x-dashboard-icon name="arrow"/></a></div>
+        <p class="db-panel-description">The newest additions to your member register.</p>
+        @if ($recentMembers->isNotEmpty())
+            <div class="db-table-wrap">
+                <table class="db-members-table">
+                    <thead><tr><th scope="col">Member</th><th scope="col" class="db-group-column">Bacenta</th><th scope="col">Added</th></tr></thead>
+                    <tbody>
+                        @foreach ($recentMembers as $member)
+                            <tr>
+                                <td><a class="db-person" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $member->id) }}"><span class="db-avatar db-avatar-{{ $loop->index % 3 }}">{{ mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1)) }}</span><span><strong>{{ $member->first_name }} {{ $member->last_name }}</strong><small>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</small><small class="db-mobile-group">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span></a></td>
+                                <td class="db-group-column"><span class="db-group-badge">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</span></td>
+                                <td class="db-added-date">{{ $member->created_at?->format('d M Y') ?? '—' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
                 </table>
-                <div class="table-pagination">
-                  <div class="flex items-center justify-between">
-                    <div class="buttons">
-                      <button type="button" class="button active">1</button>
-                      <button type="button" class="button">2</button>
-                      <button type="button" class="button">3</button>
-                    </div>
-                    <small>Page 1 of 3</small>
-                  </div>
-                </div>
-              </div>
             </div>
-          </section>    
-    </body>
+        @else
+            <div class="db-empty"><span class="db-empty-icon"><x-dashboard-icon name="members"/></span><h3>Make room for your first member.</h3><p>Add a member to start building your church register.</p><a class="db-text-link" href="{{ route($isAdmin ? 'member.create' : 'members.create') }}">Add a member <x-dashboard-icon name="arrow"/></a></div>
+        @endif
+    </section>
 
+    <section class="db-panel db-birthdays-panel" aria-labelledby="birthdays-heading">
+        <div class="db-panel-heading"><div><p class="db-eyebrow">A LITTLE REASON TO CELEBRATE</p><h2 id="birthdays-heading">Upcoming birthdays</h2></div><span class="db-birthday-icon"><x-dashboard-icon name="gift"/></span></div>
+        <p class="db-panel-description">In the next 30 days · a little love goes a long way.</p>
+        @forelse ($birthdays as $birthday)
+            <a class="db-birthday" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $birthday['member']->id) }}">
+                <span class="db-birthday-date"><strong>{{ $birthday['date']->format('d') }}</strong><small>{{ $birthday['date']->format('M') }}</small></span>
+                <span class="db-birthday-name"><strong>{{ $birthday['member']->first_name }} {{ $birthday['member']->last_name }}</strong><small>{{ $birthday['member']->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span>
+                <span class="db-birthday-when {{ $birthday['days'] === 0 ? 'is-today' : '' }}">{{ $birthday['days'] === 0 ? 'Today!' : ($birthday['days'] === 1 ? 'Tomorrow' : 'In '.$birthday['days'].' days') }}</span>
+            </a>
+        @empty
+            <div class="db-empty db-birthday-empty"><span class="db-empty-icon"><x-dashboard-icon name="gift"/></span><h3>No birthdays coming up.</h3><p>Members with a date of birth will appear here when their birthday is within 30 days.</p></div>
+        @endforelse
+    </section>
+</div>
+
+<section class="db-followup" aria-labelledby="followup-heading">
+    <div class="db-followup-heading"><span class="db-followup-icon"><x-dashboard-icon name="{{ $missingGroups->isNotEmpty() ? 'groups' : 'check' }}"/></span><div><h2 id="followup-heading">{{ !$latestDate ? 'Ready for your first reports.' : ($missingGroups->isEmpty() ? ($activeGroups ? 'All active Bacentas have reported.' : 'Add your first active Bacenta.') : $missingGroups->count().' Bacentas still to report.') }}</h2><p>{{ $latestDate ? 'Membership reports for '.$selectedService->name.' · '.$latestDate->format('d M Y').'. Based on currently active Bacentas.' : 'Reporting progress will appear once attendance is recorded for the selected service.' }}</p></div></div>
+    @if ($missingGroups->isNotEmpty())
+        <details class="db-missing-groups"><summary>View outstanding reports <span aria-hidden="true">↓</span></summary><div class="db-missing-list">@foreach ($missingGroups as $group)<a href="{{ route($isAdmin ? 'bacenta.member' : 'members.index', $isAdmin ? ['id' => $group->id] : []) }}">{{ $group->bacenta_name }} <x-dashboard-icon name="arrow"/></a>@endforeach</div></details>
+    @endif
+</section>
 @endsection
-<!-- JavaScript for Modal -->
 

@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-CyA3bWg7.css",
+    "file": "assets/app-DlrEpBhS.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -25,6 +25,12 @@
     "file": "assets/chart.sample.min-7wKSupE9.js",
     "name": "chart.sample.min",
     "src": "resources/js/chart.sample.min.js",
+    "isEntry": true
+  },
+  "resources/js/dashboard.js": {
+    "file": "assets/dashboard-M0xHRy0f.js",
+    "name": "dashboard",
+    "src": "resources/js/dashboard.js",
     "isEntry": true
   },
   "resources/js/login.js": {
