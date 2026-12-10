@@ -5,7 +5,7 @@
 
 @section('header')
     Bacenta
-@endsection     
+@endsection
 
 @section('content')
     <!-- Content Section -->
@@ -13,10 +13,10 @@
         <div class="flex justify-between items-center mb-4">
             <h1 class="text-xl font-bold">Bacenta List</h1>
             <!-- Add New Bacenta Button -->
-            <button onclick="openModal('modal')" class="bg-[#0ca678] text-white px-4 py-2 rounded hover:bg-[#087f5b] modalButton">
-            + Add New Bacenta
+            <button onclick="openModal('modal')" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 modalButton">
+                + Add New Bacenta
             </button>
-            
+
         </div>
 
         @if ($errors->any())
@@ -28,61 +28,61 @@
                 </ul>
             </div>
         @endif
-                    
+
         <!-- Table -->
         <div class="overflow-x-auto">
             <table class="w-full border-collapse shadow-md rounded-lg overflow-hidden text-sm" id="bacentaTable">
                 <thead class="bg-gray-200 text-gray-700">
-                    <tr class="text-left">
-                        <th class="p-2 border border-gray-300">S.N.</th>
-                        <th class="p-2 border border-gray-300">Bacenta Name</th>
-                        <th class="p-2 border border-gray-300">Bacenta Leader</th>
-                        <th class="p-2 border border-gray-300">Bacenta Location</th>
-                        <th class="p-2 border border-gray-300">Status</th>
-                        <th class="p-2 border border-gray-300">Username</th>
-                        {{-- <th class="p-2 border">Password</th> --}}
-                        <th class="p-2 border border-gray-300">Members</th>
-                        <th class="p-2 border border-gray-300">Actions</th>
-                    </tr>
+                <tr class="text-left">
+                    <th class="p-2 border border-gray-300">S.N.</th>
+                    <th class="p-2 border border-gray-300">Bacenta Name</th>
+                    <th class="p-2 border border-gray-300">Bacenta Leader</th>
+                    <th class="p-2 border border-gray-300">Bacenta Location</th>
+                    <th class="p-2 border border-gray-300">Status</th>
+                    <th class="p-2 border border-gray-300">Username</th>
+                    {{-- <th class="p-2 border">Password</th> --}}
+                    <th class="p-2 border border-gray-300">Members</th>
+                    <th class="p-2 border border-gray-300">Actions</th>
+                </tr>
                 </thead>
                 <tbody>
-                    <!-- New rows will be added here dynamically -->
-                    @forelse($bacentas as $bacenta)
-                        <tr>
-                            <td class="p-2 border border-gray-300">{{ __($loop->index + $bacentas->firstItem()) }}</td>
-                            <td class="p-2 border border-gray-300">{{ $bacenta->bacenta_name }}</td>
-                            <td class="p-2 border border-gray-300">{{ $bacenta->leader->first_name . " " . $bacenta->leader->last_name}}</td>
-                            <td class="p-2 border border-gray-300">{{ $bacenta->location }}</td>
-                            <td class="p-2 border border-gray-300">
-                                @php
-                                    if ($bacenta->is_active) {
-                                        $status = "Active";
-                                    } else {
-                                        $status = "Inactive";
-                                    }
-                                @endphp
-                                {{ $status }}
-                            </td>
-                            <td class="p-2 border border-gray-300">{{ $bacenta->username }}</td>
-                            {{-- <td class="text-center">{{ $bacenta->password }}</td> --}}
-                            <td class="p-2 border border-gray-300">
-                                <a href="{{ route('bacenta.member', ['id' => $bacenta->id]) }}" class="bg-orange-600 text-white py-1 px-2 rounded hover:bg-orange-700">{{ $bacenta->members_count }} Members</a>
-                            </td>
-                            <td class="p-2 border border-gray-300">
-                                <button onclick="openModal('editModal')" class="bg-orange-600 text-white py-1 px-2 rounded hover:bg-orange-700 editBtn modalButton"
-                                data-id="{{ $bacenta->id }}" data-name="{{ $bacenta->bacenta_name }}" data-leader="{{ $bacenta->bacenta_leader_id }}"
-                                data-location="{{ $bacenta->location }}" data-status="{{ $bacenta->is_active }}" data-user="{{ $bacenta->username }}"
-                                data-password="{{ $bacenta->password }}" id="editBtn"
-                                >
-                                    Edit
-                                </button>
-                            </td>
-                        </tr>
-                    @empty
+                <!-- New rows will be added here dynamically -->
+                @forelse($bacentas as $bacenta)
+                    <tr>
+                        <td class="p-2 border border-gray-300">{{ __($loop->index + $bacentas->firstItem()) }}</td>
+                        <td class="p-2 border border-gray-300">{{ $bacenta->bacenta_name }}</td>
+                        <td class="p-2 border border-gray-300">{{ $bacenta->leader->first_name . " " . $bacenta->leader->last_name}}</td>
+                        <td class="p-2 border border-gray-300">{{ $bacenta->location }}</td>
+                        <td class="p-2 border border-gray-300">
+                            @php
+                                if ($bacenta->is_active) {
+                                    $status = "Active";
+                                } else {
+                                    $status = "Inactive";
+                                }
+                            @endphp
+                            {{ $status }}
+                        </td>
+                        <td class="p-2 border border-gray-300">{{ $bacenta->username }}</td>
+                        {{-- <td class="text-center">{{ $bacenta->password }}</td> --}}
+                        <td class="p-2 border border-gray-300">
+                            <a href="{{ route('bacenta.member', ['id' => $bacenta->id]) }}" class="bg-gray-600 text-white py-1 px-2 rounded hover:bg-gray-700">{{ $bacenta->members_count }} Members</a>
+                        </td>
+                        <td class="p-2 border border-gray-300">
+                            <button onclick="openModal('editModal')" class="bg-gray-600 text-white py-1 px-2 rounded hover:bg-gray-700 editBtn modalButton"
+                                    data-id="{{ $bacenta->id }}" data-name="{{ $bacenta->bacenta_name }}" data-leader="{{ $bacenta->bacenta_leader_id }}"
+                                    data-location="{{ $bacenta->location }}" data-status="{{ $bacenta->is_active }}" data-user="{{ $bacenta->username }}"
+                                    data-password="{{ $bacenta->password }}" id="editBtn"
+                            >
+                                Edit
+                            </button>
+                        </td>
+                    </tr>
+                @empty
                     <tr>
                         <td colspan="100%">No Bacenta Added Yet</td>
                     </tr>
-                    @endforelse
+                @endforelse
                 </tbody>
             </table>
         </div>
@@ -140,7 +140,7 @@
 
                     <!-- Submit Button -->
                     <div class="text-right">
-                        <button type="submit" class="w-full bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition">Submit</button>
+                        <button type="submit" class="w-full bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition">Submit</button>
                     </div>
                 </form>
             </div>
@@ -199,7 +199,7 @@
 
                     <!-- Submit Button -->
                     <div class="text-right">
-                        <button type="submit" class="bg-yellow-500 text-white px-4 py-2 rounded">Submit</button>
+                        <button type="submit" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 transition">Submit</button>
                     </div>
                 </form>
             </div>
@@ -220,22 +220,22 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".editBtn").forEach((button) => {
-        button.addEventListener("click", (e) => {
-            const modal = document.getElementById("editModal");
-            const data = e.currentTarget.dataset;
+        document.querySelectorAll(".editBtn").forEach((button) => {
+            button.addEventListener("click", (e) => {
+                const modal = document.getElementById("editModal");
+                const data = e.currentTarget.dataset;
 
-            modal.querySelector("#id").value = data.id || "";
-            modal.querySelector("#name").value = data.name || "";
-            // modal.querySelector("#lead_id").value = data.leader || "";
-            modal.querySelector("#location").value = data.location || "";
-            modal.querySelector("#username").value = data.user || "";
-            //modal.querySelector("#password").value = data.password || "";
+                modal.querySelector("#id").value = data.id || "";
+                modal.querySelector("#name").value = data.name || "";
+                // modal.querySelector("#lead_id").value = data.leader || "";
+                modal.querySelector("#location").value = data.location || "";
+                modal.querySelector("#username").value = data.user || "";
+                //modal.querySelector("#password").value = data.password || "";
 
-            modal.querySelector('select[name="is_active"]').value = data.status || "";
-            modal.querySelector('select[name="bacenta_leader_id"]').value = data.leader || "";
+                modal.querySelector('select[name="is_active"]').value = data.status || "";
+                modal.querySelector('select[name="bacenta_leader_id"]').value = data.leader || "";
+            });
         });
     });
-});
 
 </script>

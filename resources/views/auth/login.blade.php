@@ -63,9 +63,9 @@
 
                 <!-- Optional Links -->
                 <div class="text-center mt-4 space-y-2">
-                    <a href="{{ route('register') }}" class="block text-sm text-gray-300 hover:text-green-400">
-                        Create an account
-                    </a>
+{{--                    <a href="{{ route('register') }}" class="block text-sm text-gray-300 hover:text-green-400">--}}
+{{--                        Create an account--}}
+{{--                    </a>--}}
                     <a href="{{ url('/') }}" class="block text-sm text-gray-300 hover:text-green-400">
                         ← Back to Home
                     </a>

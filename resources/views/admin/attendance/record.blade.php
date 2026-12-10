@@ -1,149 +1,174 @@
 @extends('layouts.app')
 
-@section('title', 'Attendance')
+@section('title', 'Attendance Records')
+
 <style>
-    .svgs {
-        width: 40px;
-        height: 40px;
+    .attendance-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
     }
-  </style>
+    .attendance-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+    }
+</style>
+
 @section('header')
-    Ministries
-@endsection     
+    Attendance Records
+@endsection
 
 @section('content')
-    <!-- Content Section -->
-    <div id="app">
-        <section class="is-title-bar">
-            <div
-              class="flex flex-col md:flex-row items-center justify-between space-y-6 md:space-y-0"
-            >
-              <ul>
-                <li>Admin</li>
-                <li>{{ $pageTitle }}</li>
-              </ul>
+    <div class="min-h-screen bg-gray-50">
+        <!-- Ultra Compact Hero Section -->
+        <div class="bg-white border-b border-gray-200">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-gray-900 flex items-center">
+                        <i class="mdi mdi-church mr-2 text-gray-600"></i>
+                        Attendance Records
+                    </h1>
+                </div>
             </div>
-        </section>
+        </div>
 
-        <section class="section main-section">
+        <!-- Main Content -->
+        <div class="container mx-auto px-6 py-4">
             @if ($errors->any())
-            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded-lg">
-                <ul class="list-disc list-inside">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+                <div class="mb-4 p-3 rounded-lg border-l-4 bg-red-50 border-red-500 text-red-700">
+                    <div class="flex items-center">
+                        <i class="mdi mdi-alert-circle mr-2"></i>
+                        <ul class="list-disc list-inside text-sm">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
             @endif
-          <div class="card has-table">
-            <header class="card-header">
-                <p class="card-header-title">
-                  <span class="icon"><i class="mdi mdi-church"></i></span>
-                  Sundays
-                </p>
-            </header>
-            <div class="card-content">
-                <table>
-                    <thead>
+
+            <div class="attendance-card rounded-xl p-4 shadow-lg">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">Sunday Attendance</h2>
+                        <p class="text-gray-600 text-xs">View and record attendance data for Sunday services</p>
+                    </div>
+                    <div class="bg-gray-100 rounded-full p-1">
+                        <i class="mdi mdi-calendar text-lg text-gray-600"></i>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
+                    <table class="w-full">
+                        <thead class="bg-gray-700 border-b border-gray-600">
                         <tr>
-                            <th>
-                                Attendance Type
-                            </th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">Attendance Type</th>
                             @foreach ($headcounts as $sunday)
-                                <th>{{ \Carbon\Carbon::parse($sunday->service_date)->format('M d, Y') }}</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">{{ \Carbon\Carbon::parse($sunday->service_date)->format('M d, Y') }}</th>
                             @endforeach
-                            <th>
-                                Action
-                            </th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">Action</th>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Usher's Headcount</td>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-3 py-2 text-sm font-medium text-gray-900 bg-gray-50">Usher's Headcount</td>
                             @foreach ($headcounts as $sunday)
-                                <td data-label="{{ \Carbon\Carbon::parse($sunday->service_date)->format('M d, Y') }}">{{ $sunday->headcount }}</td> <!-- Replace with dynamic data -->
+                                <td class="px-3 py-2 text-sm text-gray-900 bg-gray-50">{{ $sunday->headcount }}</td>
                             @endforeach
-                            <td>
-                                <button onclick="openModal('modal')" class="button green">Record</button>
+                            <td class="px-3 py-2 bg-gray-50">
+                                <button onclick="openModal('modal')" class="bg-gray-600 text-white px-3 py-1 rounded-lg font-medium shadow-md text-xs hover:bg-gray-700 transition-colors duration-200">
+                                    <i class="mdi mdi-plus mr-1"></i>
+                                    Record
+                                </button>
                             </td>
                         </tr>
-                        <tr>
-                            <td>Busing Attendance</td>
-                            @foreach ($headcounts as $sunday)
-                                <td>Data 2</td> <!-- Replace with dynamic data -->
-                            @endforeach
-                            <td>
-                                <a href="" class="button green">Record</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-          </div>
-        </section>   
+        </div>
+
+        <!-- Record Modal -->
+        <div id="modal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4">
+            <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 transform transition-all">
+                <!-- Modal Header -->
+                <div class="bg-gradient-to-r from-gray-600 to-gray-700 px-6 py-4 rounded-t-xl">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-white flex items-center">
+                            <i class="mdi mdi-plus-circle mr-2 text-xl"></i>
+                            Record Attendance
+                        </h3>
+                        <button onclick="closeModal('modal')" class="text-white/80 hover:text-white transition-colors">
+                            <i class="mdi mdi-close text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6">
+                    <form action="{{ route('attendance.headcount') }}" method="POST" class="space-y-4">
+                        @csrf
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Service</label>
+                            <div class="relative">
+                                <select name="service_id" required
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors appearance-none">
+                                    <option disabled selected value="">-- Select an Option --</option>
+                                    @foreach($services as $service)
+                                        <option value="{{ $service->id }}">{{ $service->name }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                                    <i class="mdi mdi-chevron-down text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Service Date</label>
+                            <div class="relative">
+                                <input type="date" name="service_date" required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors">
+                                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                                    <i class="mdi mdi-calendar text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Count</label>
+                            <div class="relative">
+                                <input type="number" name="headcount" required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors"
+                                       placeholder="Enter headcount">
+                                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                                    <i class="mdi mdi-counter text-gray-400"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4">
+                            <button type="submit" class="w-full bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 font-medium">
+                                <i class="mdi mdi-check mr-2"></i>
+                                Submit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openModal(modal) {
+                let tmodal = document.getElementById(`${modal}`);
+                tmodal.classList.remove('hidden');
+            }
+
+            function closeModal(modal) {
+                let tModal = document.getElementById(`${modal}`);
+                tModal.classList.add('hidden');
+            }
+        </script>
     </div>
-
-    <div id="modal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 open-modal-button hidden">
-      <div class="bg-white rounded-lg shadow-lg w-96">
-          <!-- Modal Header -->
-          <div class="flex justify-between items-center border-b p-4">
-              <h2 class="text-lg font-semibold">
-                <span class="icon"><i class="mdi mdi-filter-variant"></i></span>
-                Filter
-              </h2>
-              <button onclick="closeModal('modal')" class="text-gray-500 hover:text-gray-700 text-xl">&times;</button>
-          </div>
-
-          <!-- Modal Body -->
-          <div class="card">
-            <div class="card-content">
-    
-              <form action="{{ route('attendance.headcount') }}" method="POST">
-                @csrf
-                <div class="field w-full">
-                    <label class="label">Service</label>
-                    <select class="w-full px-3 py-2 border rounded controller" name="service_id">
-                        <option disabled selected value="">-- Select an Option --</option>
-                        @foreach($services as $service)
-                            <option value="{{ $service->id }}">{{ $service->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="field w-full">
-                    <label class="label">Service Date</label>
-                    <div class="control">
-                        <input type="date" name="service_date" class="input w-full" >
-                    </div>
-                </div>
-                <div class="field w-full">
-                    <label class="label">Count</label>
-                    <div class="control">
-                        <input type="number" name="headcount" class="input w-full" required>
-                    </div>
-                </div>
-                <hr>
-                <div class="field">
-                  <div class="control">
-                    <button type="submit" class="button green w-full">
-                      Submit
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-      </div>
-  </div>
-  <script>
-    function openModal(modal) {
-        let tmodal = document.getElementById(`${modal}`);
-        tmodal.classList.remove('hidden');
-    }
-
-    function closeModal(modal) {
-        let tModal = document.getElementById(`${modal}`);
-        tModal.classList.add('hidden');
-    }
-  </script>
 
 @endsection

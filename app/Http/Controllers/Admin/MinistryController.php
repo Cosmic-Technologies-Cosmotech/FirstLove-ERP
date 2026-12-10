@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Member;
 use App\Models\Ministry;
 use Illuminate\Http\Request;
 
@@ -10,9 +11,17 @@ class MinistryController extends Controller
 {
     //
     public function index() {
-        $ministries = Ministry::paginate(20);
+        $ministries = Ministry::withCount('members')->paginate(20);
         $pageTitle = "Sontas";
         return view('admin.ministry.index', compact('ministries', 'pageTitle'));
+    }
+
+    public function members($id)
+    {
+        $ministry = Ministry::findOrFail($id);
+        $members = Member::where('ministry', $id)->with('fellowship')->with('bacenta')->paginate(20);
+
+        return view('admin.ministry.members', compact('members', 'ministry'));
     }
 
     public function addEdit(Request $request) {

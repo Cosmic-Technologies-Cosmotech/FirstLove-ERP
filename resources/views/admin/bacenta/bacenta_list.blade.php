@@ -1,188 +1,241 @@
 
 @extends('layouts.app')
+<style>
+    /* Custom styles for better table appearance */
+    .pagination {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .pagination .page-item {
+        @apply border border-gray-300 rounded-md;
+    }
+
+    .pagination .page-item.active .page-link {
+        @apply bg-gray-600 text-white border-gray-600;
+    }
+
+    .pagination .page-link {
+        @apply px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors duration-150;
+    }
+
+    .status-badge {
+        @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    }
+
+    .status-active {
+        @apply bg-green-100 text-green-800 border border-green-200;
+    }
+
+    .status-inactive {
+        @apply bg-red-100 text-red-800 border border-red-200;
+    }
+
+    .action-btn {
+        @apply inline-flex items-center space-x-2 px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200;
+    }
+
+    .edit-btn {
+        @apply bg-gray-600 text-white hover:bg-gray-700 shadow-sm hover:shadow-md;
+    }
+
+    .members-btn {
+        @apply bg-gray-600 text-white hover:bg-gray-700 shadow-sm hover:shadow-md;
+    }
+</style>
 
 @section('title', 'Bacenta')
 
 @section('header')
     Bacenta
-@endsection     
+@endsection
 
 @section('content')
     <!-- Content Section -->
     <div id="app">
         <section class="is-title-bar">
             <div
-              class="flex flex-col md:flex-row items-center justify-between space-y-6 md:space-y-0"
+                    class="flex flex-col md:flex-row items-center justify-between space-y-6 md:space-y-0"
             >
-              <ul>
-                <li>Admin</li>
-                <li>{{ $pageTitle }}</li>
-              </ul>
-              {{-- <a
-                href="https://justboil.me/"
-                onclick="alert('Coming soon'); return false"
-                target="_blank"
-                class="button blue"
-              >
-                <span class="icon"
-                  ><i class="mdi mdi-credit-card-outline"></i
-                ></span>
-                <span>Premium Demo</span>
-              </a> --}}
-            </div>
-          </section>
-        <section class="section main-section">
-            @if ($errors->any())
-            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4" role="alert">
                 <ul>
-                    @foreach ($errors->all() as $error)
-                        <li class="text-sm">{{ $error }}</li>
-                    @endforeach
+                    <li>Admin</li>
+                    <li>{{ $pageTitle }}</li>
                 </ul>
             </div>
+        </section>
+        <section class="section main-section">
+            @if ($errors->any())
+                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4" role="alert">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li class="text-sm">{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
             @endif
             <div class="flex justify-between items-center mb-4">
-                <div></div>
-            <button onclick="openModal('modal')" 
-                class="bg-[#0ca678] text-white px-4 py-2 rounded hover:bg-[#087f5b] transition duration-200 modalButton">
-                + Add Bacenta
-            </button>
-            </div>
-            
-        <div class="card has-table">
-            <header class="card-header">
-              <p class="card-header-title">
-                <span class="icon"><i class="mdi mdi-church"></i></span>
-                Bacentas
-              </p>
-              {{-- <a href="#" class="card-header-icon">
-                <span class="icon"><i class="mdi mdi-reload"></i></span>
-              </a> --}}
-              {{-- <button onclick="openModal('modal')" class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 modalButton">+ Add New Bacenta</button> --}}
-              
-            </header>
-            <div class="card-content">
-            <table class="w-full border-collapse shadow-md rounded-lg overflow-hidden text-sm">
-                <thead class="bg-gray-200 text-gray-700">
-                    <tr class="text-left">
-                    {{-- <th></th> --}}
-                    <th class="p-2 border border-gray-300">S/N</th>
-                    <th class="p-2 border border-gray-300">Bacenta Name</th>
-                    <th class="p-2 border border-gray-300">Bacenta Leader</th>
-                    <th class="p-2 border border-gray-300">Bacenta Location</th>
-                    <th class="p-2 border border-gray-300">Status</th>
-                    <th class="p-2 border border-gray-300">Username</th>
-                    <th class="p-2 border border-gray-300">Members</th>
-                    <th>Action</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                    @forelse($bacentas as $bacenta)
-                  <tr>
-                    <td class="p-2 border border-gray-300"  data-label="Serial">{{ __($loop->index + $bacentas->firstItem()) }}</td>
-                    <td class="p-2 border border-gray-300"  data-label="Name">{{ $bacenta->bacenta_name }}</td>
-                    <td class="p-2 border border-gray-300"  data-label="Leader">{{ ($bacenta->leader->first_name ?? '') . ' ' . ($bacenta->leader->last_name ?? '')}}</td>
-                    <td class="p-2 border border-gray-300"  data-label="Location">{{ $bacenta->location }}</td>
-                    <td class="p-2 border border-gray-300"  data-label="Status" class="progress-cell">
-                        @php
-                        if ($bacenta->is_active) {
-                            $status = "Active";
-                        } else {
-                            $status = "Inactive";
-                        }
-                        @endphp
-                        {{ $status }}
-                    </td>
-                    <td class="p-2 border border-gray-300" data-label="Username">
-                        {{ $bacenta->username }}
-                    </td>
-                    <td class="p-2 border border-gray-300" data-label="members" class="members">
-                      <div class="buttons right nowrap">
-                        <a
-                          href="{{ route('bacenta.member', ['id' => $bacenta->id]) }}"
-                          class="button small green --jb-modal"
-                          data-target="sample-modal-2"
-                          type="button"
-                        >
-                        {{ $bacenta->members_count }} Members
-                        </a>
-                        {{-- <button
-                          class="button small red --jb-modal"
-                          data-target="sample-modal"
-                          type="button"
-                        >
-                          <span class="icon"
-                            ><i class="mdi mdi-trash-can"></i
-                          ></span> --}}
-                        {{-- </button> --}}
-                      </div>
-                    </td>
-                    <td data-label="edit" class="actions-cell">
-                        <button
-                        onclick="openModal('editModal')"
-                          class="button small red --jb-modal editBtn modalButton"
-                          {{-- data-target="sample-modal" --}}
-                          type="button"
-                          data-id="{{ $bacenta->id }}" data-name="{{ $bacenta->bacenta_name }}" data-leader="{{ $bacenta->bacenta_leader_id }}"
-                        data-location="{{ $bacenta->location }}" data-status="{{ $bacenta->is_active }}" data-user="{{ $bacenta->username }}"
-                        data-password="{{ $bacenta->password }}" id="editBtn"
-                        >
-                          <i class="mdi mdi-account-edit"></i>Edit
-                        </button>
-                        {{-- <button onclick="openModal('editModal')" class="bg-orange-600 text-white py-1 px-2 rounded hover:bg-orange-700 editBtn modalButton"
-                        data-id="{{ $bacenta->id }}" data-name="{{ $bacenta->bacenta_name }}" data-leader="{{ $bacenta->bacenta_leader_id }}"
-                        data-location="{{ $bacenta->location }}" data-status="{{ $bacenta->is_active }}" data-user="{{ $bacenta->username }}"
-                        data-password="{{ $bacenta->password }}" id="editBtn"
-                        >
-                            Edit
-                        </button> --}}
-                    </td>
-                  </tr>
-                  @empty
-                    <tr>
-                        <td colspan="100%">No Bacenta Added Yet</td>
-                    </tr>
-                @endforelse
-                
-                </tbody>
-              </table>
-              {{-- <div class="table-pagination">
-                <div class="flex items-center justify-between">
-                  <div class="buttons">
-                    <button type="button" class="button active">1</button>
-                    <button type="button" class="button">2</button>
-                    <button type="button" class="button">3</button>
-                  </div>
-                  <small>Page 1 of 3</small>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900">Bacenta Management</h1>
+                    <p class="text-gray-600 text-sm mt-0.5">Manage and view all bacentas</p>
                 </div>
-              </div> --}}
+                <!-- Add New Bacenta Button -->
+                <button onclick="openModal('modal')"
+                        class="inline-flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-medium rounded-lg hover:from-gray-700 hover:to-gray-800 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span>Add Bacenta</span>
+                </button>
             </div>
-          </div>
-        </div>
+
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-gray-700 to-gray-800 px-4 py-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-white/20 p-2 rounded-lg">
+                                <i class="mdi mdi-church text-white text-xl"></i>
+                            </div>
+                            <h3 class="text-white text-base font-semibold">Bacentas List</h3>
+                        </div>
+                        <div class="text-white/80 text-xs">
+                            {{ $bacentas->total() }} Total Bacentas
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">S/N</th>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">Bacenta Name</th>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">Leader</th>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">Location</th>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">Status</th>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">Username</th>
+                                <th class="text-left py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">Members</th>
+                                <th class="text-center py-2 px-3 font-semibold text-gray-700 text-xs uppercase tracking-wider">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                            @forelse($bacentas as $bacenta)
+                                <tr class="hover:bg-gray-50 transition-colors duration-150">
+                                    <td class="py-2 px-3 text-sm text-gray-600 font-medium">{{ $loop->index + $bacentas->firstItem() }}</td>
+                                    <td class="py-2 px-3 text-sm font-medium text-gray-900">{{ $bacenta->bacenta_name }}</td>
+                                    <td class="py-2 px-3 text-sm text-gray-600">{{ ($bacenta->leader->first_name ?? '') . ' ' . ($bacenta->leader->last_name ?? '') }}</td>
+                                    <td class="py-2 px-3 text-sm text-gray-600">{{ $bacenta->location }}</td>
+                                    <td class="py-3 px-4">
+                                        @if($bacenta->is_active)
+                                            <span class="status-badge status-active">
+                                        <i class="mdi mdi-check-circle mr-1 text-xs"></i>
+                                        Active
+                                    </span>
+                                        @else
+                                            <span class="status-badge status-inactive">
+                                        <i class="mdi mdi-close-circle mr-1 text-xs"></i>
+                                        Inactive
+                                    </span>
+                                        @endif
+                                    </td>
+                                    <td class="py-2 px-3 text-sm text-gray-600">{{ $bacenta->username }}</td>
+                                    <td class="py-3 px-4">
+                                        <a href="{{ route('bacenta.member', ['id' => $bacenta->id]) }}"
+                                           class="inline-flex items-center space-x-1 px-2 py-1 text-xs font-medium rounded transition-all duration-200 bg-gray-600 text-white hover:bg-gray-700 shadow-sm hover:shadow-md">
+                                            <i class="mdi mdi-account-group text-xs"></i>
+                                            <span>{{ $bacenta->members_count }} Members</span>
+                                        </a>
+                                    </td>
+                                    <td class="py-3 px-4 text-center">
+                                        <button onclick="openModal('editModal')"
+                                                class="inline-flex items-center space-x-1 px-2 py-1 text-xs font-medium rounded transition-all duration-200 bg-gray-600 text-white hover:bg-gray-700 shadow-sm hover:shadow-md"
+                                                data-id="{{ $bacenta->id }}"
+                                                data-name="{{ $bacenta->bacenta_name }}"
+                                                data-leader="{{ $bacenta->bacenta_leader_id }}"
+                                                data-location="{{ $bacenta->location }}"
+                                                data-status="{{ $bacenta->is_active }}"
+                                                data-user="{{ $bacenta->username }}"
+                                                data-password="{{ $bacenta->password }}"
+                                                id="editBtn">
+                                            <i class="mdi mdi-account-edit text-xs"></i>
+                                            <span>Edit</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="py-8 text-center">
+                                        <div class="flex flex-col items-center space-y-2">
+                                            <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                                                <i class="mdi mdi-church-outline text-gray-400 text-xl"></i>
+                                            </div>
+                                            <p class="text-gray-500 font-medium text-sm">No Bacentas Added Yet</p>
+                                            <p class="text-gray-400 text-xs">Start by adding your first bacenta</p>
+                                            <button onclick="openModal('modal')"
+                                                    class="mt-1 inline-flex items-center space-x-1 px-3 py-1.5 bg-gray-600 text-white text-xs font-medium rounded hover:bg-gray-700 transition-colors duration-200">
+                                                <i class="mdi mdi-plus"></i>
+                                                <span>Add First Bacenta</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between">
+                        <div class="text-sm text-gray-600">
+                            <span class="text-xs text-gray-600">Showing {{ $bacentas->firstItem() }} to {{ $bacentas->lastItem() }} of {{ $bacentas->total() }} bacentas</span>
+                        </div>
+                        {{ $bacentas->links('pagination::tailwind') }}
+                    </div>
+                </div>
+            </div>
         </section>
+        {{-- <div class="table-pagination">
+          <div class="flex items-center justify-between">
+            <div class="buttons">
+              <button type="button" class="button active">1</button>
+              <button type="button" class="button">2</button>
+              <button type="button" class="button">3</button>
+            </div>
+            <small>Page 1 of 3</small>
+          </div>
+        </div> --}}
+    </div>
+    </div>
+    </div>
+    </section>
     </div>
 
     <!-- Modal (Hidden by Default) -->
-    <div id="modal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 open-modal-button hidden">
-        <div class="bg-white rounded-lg shadow-lg w-96">
+    <div id="modal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 transform transition-all max-h-[90vh] overflow-y-auto">
             <!-- Modal Header -->
-            <div class="flex justify-between items-center border-b p-4">
-                <h2 class="text-lg font-semibold">Add New Bacenta</h2>
-                <button onclick="closeModal('modal')" class="text-gray-500 hover:text-gray-700 text-xl">&times;</button>
+            <div class="bg-gradient-to-r from-gray-600 to-gray-700 px-6 py-4 rounded-t-xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <i class="mdi mdi-plus-circle mr-2 text-lg"></i>
+                        Add New Bacenta
+                    </h3>
+                    <button onclick="closeModal('modal')" class="text-white/80 hover:text-white transition-colors">
+                        <i class="mdi mdi-close text-xl"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Modal Body -->
-            <div class="p-4">
-                <form action="{{ route('bacenta.add') }}" method="POST">
+            <div class="p-6">
+                <form action="{{ route('bacenta.add') }}" method="POST" class="space-y-4">
                     @csrf
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Bacenta Name</label>
-                        <input type="text" name="bacenta_name" class="w-full px-3 py-2 border rounded" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bacenta Name</label>
+                        <input type="text" name="bacenta_name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Bacenta Leader</label>
-                        <select class="w-full px-3 py-2 border rounded" name="bacenta_leader_id">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bacenta Leader</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" name="bacenta_leader_id">
                             <option disabled selected value="">-- Select an Option --</option>
                             @forelse ($leaders as $leader)
                                 <option value="{{ $leader->id }}">{{ $leader->first_name . " " . $leader->last_name  }}</option>
@@ -191,61 +244,67 @@
                             @endforelse
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Bacenta Location</label>
-                        <input type="text" name="location" class="w-full px-3 py-2 border rounded" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Bacenta Location</label>
+                        <input type="text" name="location" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Status</label>
-                        <select class="w-full px-3 py-2 border rounded" name="is_active">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" name="is_active">
                             <option disabled selected value="">-- Select an Option --</option>
                             <option value="1">Active</option>
                             <option value="0">Inactive</option>
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Username</label>
-                        <input type="text" name="username" class="w-full px-3 py-2 border rounded" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <input type="text" name="username" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Password</label>
-                        <input type="text" name="password" class="w-full px-3 py-2 border rounded" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="text" name="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" required>
                     </div>
 
                     <!-- Submit Button -->
-                    <div class="text-right">
-                      <button type="submit" 
-                          class="w-full bg-[#0ca678] text-white px-4 py-2 rounded hover:bg-[#087f5b] transition">
-                          Submit
-                      </button>
+                    <div class="pt-4">
+                        <button type="submit"
+                                class="w-full bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 font-medium">
+                            <i class="mdi mdi-check mr-2"></i>
+                            Add Bacenta
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <div id="editModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 open-modal-button hidden">
-        <div class="bg-white rounded-lg shadow-lg w-96">
+    <div id="editModal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 transform transition-all max-h-[90vh] overflow-y-auto">
             <!-- Modal Header -->
-            <div class="flex justify-between items-center border-b p-4">
-                <h2 class="text-lg font-semibold">Edit Bacenta</h2>
-                <button onclick="closeModal('editModal')" class="text-gray-500 hover:text-gray-700 text-xl">&times;</button>
+            <div class="bg-gradient-to-r from-gray-600 to-gray-700 px-6 py-4 rounded-t-xl">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-white flex items-center">
+                        <i class="mdi mdi-pencil-circle mr-2 text-lg"></i>
+                        Edit Bacenta
+                    </h3>
+                    <button onclick="closeModal('editModal')" class="text-white/80 hover:text-white transition-colors">
+                        <i class="mdi mdi-close text-xl"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Edit Modal Body -->
-            <div class="p-4">
-                <form action="{{ route('bacenta.add') }}" method="POST">
+            <div class="p-6">
+                <form action="{{ route('bacenta.add') }}" method="POST" class="space-y-4">
                     @csrf
                     <input name="id" id="id" hidden>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Bacenta Name</label>
-                        <input type="text" name="bacenta_name" id="name" class="w-full px-3 py-2 border rounded" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bacenta Name</label>
+                        <input type="text" name="bacenta_name" id="name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Bacenta Leader</label>
-                        
-                        {{-- <input type="text" name="bacenta_leader_id" id="lead_id" class="w-full px-3 py-2 border rounded" required> --}}
-                        <select class="w-full px-3 py-2 border rounded" name="bacenta_leader_id">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bacenta Leader</label>
+                        <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors" name="bacenta_leader_id">
                             <option disabled selected value="">-- Select an Option --</option>
                             @forelse ($leaders as $leader)
                                 <option value="{{ $leader->id }}">{{ $leader->first_name . " " . $leader->last_name  }}</option>
@@ -254,35 +313,36 @@
                             @endforelse
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Bacenta Location</label>
-                        <input type="text" name="location" id="location" class="w-full px-3 py-2 border rounded" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bacenta Location</label>
+                        <input type="text" name="location" id="location" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Status</label>
-                        <select class="w-full px-3 py-2 border rounded" name="is_active">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors" name="is_active">
                             <option disabled selected value="">-- Select an Option --</option>
                             <option value="1">Active</option>
                             <option value="0">Inactive</option>
                         </select>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Username</label>
-                        <input type="text" name="username" id="username" class="w-full px-3 py-2 border rounded" required>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input type="text" name="username" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700">Password</label>
-                        <span class="text-xs text-red-500 italic block mt-1">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <span class="text-xs text-gray-500 italic block mb-2">
                             Leave empty if you do not intend to change password
                         </span>
-                        <input type="text" name="password" id="password" class="w-full px-3 py-2 border rounded">
+                        <input type="text" name="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors" placeholder="Optional">
                     </div>
 
                     <!-- Submit Button -->
-                    <div class="text-right">
-                    <button type="submit" class="w-full bg-[#0ca678] text-white px-4 py-2 rounded hover:bg-[#087f5b] transition">
-                        Submit
-                    </button>
+                    <div class="pt-4">
+                        <button type="submit" class="w-full bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 font-medium">
+                            <i class="mdi mdi-check mr-2"></i>
+                            Update Bacenta
+                        </button>
                     </div>
                 </form>
             </div>
@@ -302,22 +362,22 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".editBtn").forEach((button) => {
-        button.addEventListener("click", (e) => {
-            const modal = document.getElementById("editModal");
-            const data = e.currentTarget.dataset;
+        document.querySelectorAll(".editBtn").forEach((button) => {
+            button.addEventListener("click", (e) => {
+                const modal = document.getElementById("editModal");
+                const data = e.currentTarget.dataset;
 
-            modal.querySelector("#id").value = data.id || "";
-            modal.querySelector("#name").value = data.name || "";
-            // modal.querySelector("#lead_id").value = data.leader || "";
-            modal.querySelector("#location").value = data.location || "";
-            modal.querySelector("#username").value = data.user || "";
-            //modal.querySelector("#password").value = data.password || "";
+                modal.querySelector("#id").value = data.id || "";
+                modal.querySelector("#name").value = data.name || "";
+                // modal.querySelector("#lead_id").value = data.leader || "";
+                modal.querySelector("#location").value = data.location || "";
+                modal.querySelector("#username").value = data.user || "";
+                //modal.querySelector("#password").value = data.password || "";
 
-            modal.querySelector('select[name="is_active"]').value = data.status || "";
-            modal.querySelector('select[name="bacenta_leader_id"]').value = data.leader || "";
+                modal.querySelector('select[name="is_active"]').value = data.status || "";
+                modal.querySelector('select[name="bacenta_leader_id"]').value = data.leader || "";
+            });
         });
     });
-});
 
 </script>

@@ -34,10 +34,13 @@ Route::prefix('admin')->group(function () {
         Route::post('/member-store', [MemberController::class, 'store'])->name('member.store');
         Route::get('/member-create', [MemberController::class, 'create'])->name('member.create');
         Route::get('/member-details/{id}', [MemberController::class, 'edit'])->name('member.details');
+        Route::get('/member-attendance/{id}', [MemberController::class, 'attendanceLog'])->name('member.attendance');
+        Route::post('/member-picture-update', [MemberController::class, 'change_profile_image'])->name('member.image');
         Route::put('/member-update/{id}', [MemberController::class, 'update'])->name('member.update');
 
         // MINISTRY CONTROLLER ROUTES
         Route::get('/ministries', [MinistryController::class, 'index'])->name('ministry.index');
+        Route::get('/ministry-members/{id}', [MinistryController::class, 'members'])->name('ministry.member');
         Route::post('/add-update-ministry', [MinistryController::class, 'addEdit'])->name('ministry.addEdit');
 
         // SERVICE CONTROLLER ROUTES
@@ -47,6 +50,7 @@ Route::prefix('admin')->group(function () {
         // ATTENDANCE CONTROLLER ROUTES
         Route::prefix('attendance')->group(function () {
             Route::get('/', [AttendanceController::class, 'index'])->name('attendance.index');
+            Route::get('/present-members', [AttendanceController::class, 'presentMembers'])->name('attendance.present-members');
             Route::get('/record', [AttendanceController::class, 'record'])->name('attendance.record');
             Route::get('/busing', [AttendanceController::class, 'busing_home'])->name('attendance.busing');
             Route::post('/busing-submit', [AttendanceController::class, 'saveBusingAttendance'])->name('attendance.busing.submit');
@@ -76,8 +80,11 @@ Route::prefix('bacenta')->group(function () {
         Route::get('member-create', [MembersController::class, 'create'])->name('members.create');
         Route::post('member-store', [MembersController::class, 'store'])->name('members.store');
         Route::get('member-detail/{id}', [MembersController::class, 'detail'])->name('members.detail');
+        Route::get('member-attendance/{id}', [MembersController::class, 'attendanceLog'])->name('members.attendance');
         Route::put('/member-update/{id}', [MembersController::class, 'update'])->name('members.update');
+        Route::post('/member-picture-update', [MembersController::class, 'change_profile_image'])->name('members.image');
         Route::get('membership/attendance', [BacentaAttendanceController::class, 'index'])->name('membership.index');
+        Route::get('membership/attendance/present-members', [BacentaAttendanceController::class, 'presentMembers'])->name('membership.present-members');
         Route::post('membership-submiit', [BacentaAttendanceController::class, 'membershipAttendance'])->name('membership.submit');
     });
 });

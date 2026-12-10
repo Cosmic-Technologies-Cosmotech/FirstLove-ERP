@@ -14,22 +14,22 @@
 @section('content')
     <!-- Content Section -->
     <div id="app">
-    <div class="p-6 bg-white shadow-md m-6 rounded-lg">
-        <div class="flex justify-between items-center mb-4">
-            <h1 class="text-xl font-bold">Members</h1>
-            <!-- Add New Member Button -->
-            <a href="{{ route('member.create') }}"
-                  style="background-color: #0ca678; color: #fff; padding: 8px 16px; border-radius: 6px; display: inline-block; text-decoration: none;"
-                  onmouseover="this.style.backgroundColor='#087f5b'"
-                  onmouseout="this.style.backgroundColor='#0ca678'">
-                  + Add New Member
+        <div class="p-6 bg-white shadow-md m-6 rounded-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-xl font-bold">Members</h1>
+                <!-- Add New Member Button -->
+                <a href="{{ route('member.create') }}"
+                   style="background-color: #0ca678; color: #fff; padding: 8px 16px; border-radius: 6px; display: inline-block; text-decoration: none;"
+                   onmouseover="this.style.backgroundColor='#087f5b'"
+                   onmouseout="this.style.backgroundColor='#0ca678'">
+                    + Add New Member
                 </a>
-        </div>
-        
-        <!-- Table -->
-        <div class="overflow-x-auto">
-            <table class="w-full border-collapse shadow-md rounded-lg overflow-hidden text-sm">
-                <thead class="bg-gray-200 text-gray-700">
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse shadow-md rounded-lg overflow-hidden text-sm">
+                    <thead class="bg-gray-200 text-gray-700">
                     <tr class="text-left">
                         <th class="p-2 border border-gray-300">S.N.</th>
                         <th class="p-2 border border-gray-300">Name</th>
@@ -39,8 +39,8 @@
                         <th class="p-2 border border-gray-300">Ministry</th>
                         <th class="p-2 border border-gray-300 text-center">Actions</th>
                     </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
                     <!-- Dynamic rows here -->
                     @forelse($members as $member)
                         <tr class="hover:bg-gray-100 transition">
@@ -51,13 +51,13 @@
                             <td class="p-2 border border-gray-300">{{ $member->bacenta->bacenta_name }}</td>
                             <td class="p-2 border border-gray-300">{{ $member->fellowship->name ?? " " }}</td>
                             <td class="p-2 border border-gray-300 text-center">
-                                <a href="{{ route('member.details', ['id' => $member->id]) }}" class="text-blue-600">
-                                    <div class="border border-blue-600 rounded-md flex align-center justify-center gap-2 hover:text-white hover:bg-blue-700 py-2">
+                                <a href="{{ route('member.details', ['id' => $member->id]) }}" class="text-gray-600">
+                                    <div class="border border-gray-600 rounded-md flex align-center justify-center gap-2 hover:text-white hover:bg-gray-700 py-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="svg_details">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
-                                          </svg>                                      
-                                        <span>Details</span> 
-                                    </div>                                               
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 20.25h12m-7.5-3v3m3-3v3m-10.125-3h17.25c.621 0 1.125-.504 1.125-1.125V4.875c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125-1.125v11.25c0 .621.504 1.125 1.125 1.125Z" />
+                                        </svg>
+                                        <span>Details</span>
+                                    </div>
                                 </a>
                             </td>
                         </tr>
@@ -66,11 +66,11 @@
                             <td colspan="100%" class="text-center">No Member Added Yet</td>
                         </tr>
                     @endforelse
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-</div>
 
 @endsection
 

@@ -7,23 +7,24 @@
 @endsection
 
 @section('content')
+
     <!-- Main Content -->
     <div id="app">
         <section class="is-title-bar">
             <div class="flex flex-col md:flex-row items-center justify-between space-y-6 md:space-y-0">
-              <ul>
-                <li>Admin</li>
-                <li>Add New Member</li>
-              </ul>
+                <ul>
+                    <li>Admin</li>
+                    <li>Add New Member</li>
+                </ul>
             </div>
-          </section>
+        </section>
 
-          <section class="section main-section">
+        <section class="section main-section">
             <div class="card lg:col-span-1">
                 <header class="card-header">
                     <p class="card-header-title">
-                      <span class="icon"><i class="mdi mdi-account-circle"></i></span>
-                      Add Member
+                        <span class="icon"><i class="mdi mdi-account-circle"></i></span>
+                        Add Member
                     </p>
                 </header>
                 <div class="card-content">
@@ -36,7 +37,7 @@
                             </ul>
                         </div>
                     @endif
-        
+
                     <form action="{{ route('member.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="flex flex-col gap-4 sm:flex-row sm:gap-6">
@@ -158,16 +159,16 @@
                         </div>
                         <hr>
                         <div class="field">
-                          <div class="control">
-                            <button type="submit" class="button green w-full">
-                              Submit
-                            </button>
-                          </div>
+                            <div class="control">
+                                <button type="submit" class="w-full px-4 py-3 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors duration-200">
+                                    Submit
+                                </button>
+                            </div>
                         </div>
                     </form>
-                  </div>
-              </div>
-          </section>
+                </div>
+            </div>
+        </section>
     </div>
-    
+
 @endsection

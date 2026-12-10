@@ -31,8 +31,8 @@
 
     <div class="relative z-20 animate-fadeIn space-y-6 max-w-5xl mx-auto">
         <!-- Logo -->
-        <img src="{{ asset('images/Logo1.png') }}" 
-             alt="Church Logo" 
+        <img src="{{ asset('images/Logo1.png') }}"
+             alt="Church Logo"
              class="w-40 sm:w-48 md:w-56 h-40 sm:h-48 md:h-56 mb-4 object-contain mx-auto animate-bounceIn drop-shadow-2xl">
 
         <!-- Main Heading -->
@@ -42,18 +42,18 @@
 
         <!-- Description Paragraph -->
         <p class="text-lg sm:text-xl md:text-2xl font-light text-white leading-relaxed max-w-3xl mx-auto mb-8 animate-fadeInUp delay-150 drop-shadow-2xl">
-            We believe in <span class="text-pink-400 font-semibold">Jesus</span>, 
-            <span class="text-purple-300 font-semibold">soul winning</span>, 
+            We believe in <span class="text-pink-400 font-semibold">Jesus</span>,
+            <span class="text-purple-300 font-semibold">soul winning</span>,
             and <span class="text-blue-300 font-semibold">working</span> for the Lord all day long.
         </p>
 
         <!-- Buttons -->
         <div class="flex flex-col sm:flex-row justify-center gap-4 animate-fadeInUp delay-300">
-            <a href="{{ route('login') }}" 
+            <a href="{{ route('login') }}"
                class="px-6 py-2 sm:px-6 sm:py-2.5 bg-blue-600/50 backdrop-blur-sm text-white rounded-xl shadow-md hover:bg-blue-700 hover:scale-105 transition transform duration-300 text-sm sm:text-base font-semibold">
                 Admin Login
             </a>
-            <a href="{{ route('bacenta.login') }}" 
+            <a href="{{ route('bacenta.login') }}"
                class="px-6 py-2 sm:px-6 sm:py-2.5 bg-green-600/50 backdrop-blur-sm text-white rounded-xl shadow-md hover:bg-green-700 hover:scale-105 transition transform duration-300 text-sm sm:text-base font-semibold">
                 Bacenta Login
             </a>

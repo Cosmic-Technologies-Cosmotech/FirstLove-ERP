@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Bacenta;
 
+use Carbon\Carbon;
 use App\Models\Member;
 use App\Models\Ministry;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\MembershipAttendance;
 
 class MembersController extends Controller
 {
@@ -47,10 +49,19 @@ class MembersController extends Controller
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',
         ]);
-    
+
         // Handle file upload
+        // This will not work because of hostinger storage link limitation
+        //if ($request->hasFile('profile_picture')) {
+        //    $validatedData['profile_picture'] = $request->file('profile_picture')->store('profile_pictures', 'public');
+        //}
+
+        //makeshift code for top reason
         if ($request->hasFile('profile_picture')) {
-            $validatedData['profile_picture'] = $request->file('profile_picture')->store('profile_pictures', 'public');
+            $file = $request->file('profile_picture');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('profile_pictures'), $filename);
+            $validatedData['profile_picture'] = 'profile_pictures/' . $filename;
         }
     
         // Ensure boolean fields are properly cast
@@ -63,12 +74,75 @@ class MembersController extends Controller
         return redirect()->route('members.index')->with('success', 'Member created successfully.');
     }
 
+    public function change_profile_image(Request $request){
+        $member = Member::findOrFail($request->member_id);
+        if ($request->hasFile('profile_picture')) {
+            $file = $request->file('profile_picture');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('profile_pictures'), $filename);
+            $member->profile_picture = 'profile_pictures/' . $filename;
+            $member->save();
+        }
+        return back()->with('success', 'Profile image updated successfully.');
+    }
+
     public function detail($id)
     {
         $member = Member::with('bacenta')->findOrFail($id);
         $bacenta = auth()->guard('bacenta')->user();
+        abort_if($member->bacenta_id !== $bacenta->id, 403);
         $ministries = Ministry::get();
-        return view('bacenta.member.details', compact('member', 'bacenta', 'ministries'));
+        $attendanceSummary = $this->attendanceSummary($member);
+
+        return view('bacenta.member.details', compact('member', 'bacenta', 'ministries', 'attendanceSummary'));
+    }
+
+    public function attendanceLog($id)
+    {
+        $bacenta = auth()->guard('bacenta')->user();
+        $member = Member::with('bacenta')->where('bacenta_id', $bacenta->id)->findOrFail($id);
+        $attendances = MembershipAttendance::with(['service', 'bacenta'])
+            ->where('bacenta_id', $bacenta->id)
+            ->orderBy('service_date', 'desc')
+            ->get()
+            ->filter(fn ($attendance) => in_array((int) $member->id, $attendance->presentMemberIds(), true));
+        $attendanceSummary = $this->attendanceSummary($member);
+
+        return view('bacenta.member.attendance_log', compact('member', 'attendances', 'attendanceSummary'));
+    }
+
+    private function attendanceSummary(Member $member): array
+    {
+        $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
+        $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
+        $attendances = MembershipAttendance::where('bacenta_id', $member->bacenta_id)
+            ->whereBetween('service_date', [$startOfMonth, $endOfMonth])
+            ->get();
+
+        $totalServices = $attendances->count();
+        $attendedServices = $attendances
+            ->filter(fn ($attendance) => in_array((int) $member->id, $attendance->presentMemberIds(), true))
+            ->count();
+        $percentage = $totalServices > 0 ? round(($attendedServices / $totalServices) * 100) : 0;
+
+        if ($percentage >= 80) {
+            $level = 'Sheep Stage';
+            $description = 'Very committed';
+            $barClass = 'bg-emerald-500';
+            $badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        } elseif ($percentage >= 50) {
+            $level = 'Goat Stage';
+            $description = 'Moderately committed';
+            $barClass = 'bg-amber-500';
+            $badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+        } else {
+            $level = 'Deer Stage';
+            $description = 'Not Committed';
+            $barClass = 'bg-red-500';
+            $badgeClass = 'bg-red-50 text-red-700 border-red-200';
+        }
+
+        return compact('totalServices', 'attendedServices', 'percentage', 'level', 'description', 'barClass', 'badgeClass');
     }
 
         public function update(Request $request, $id)

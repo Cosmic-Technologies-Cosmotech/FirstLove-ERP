@@ -1,13 +1,42 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-BhOgpMgJ.css",
+    "file": "assets/app-Clne-wd-.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/css/main.css": {
+    "file": "assets/main-CrU4XkAd.css",
+    "src": "resources/css/main.css",
+    "isEntry": true
+  },
   "resources/js/app.js": {
-    "file": "assets/app-CvSG40sc.js",
+    "file": "assets/app-l0sNRNKZ.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/chart.sample.js": {
+    "file": "assets/chart.sample-CRUbaJlQ.js",
+    "name": "chart.sample",
+    "src": "resources/js/chart.sample.js",
+    "isEntry": true
+  },
+  "resources/js/chart.sample.min.js": {
+    "file": "assets/chart.sample.min-7wKSupE9.js",
+    "name": "chart.sample.min",
+    "src": "resources/js/chart.sample.min.js",
+    "isEntry": true
+  },
+  "resources/js/main.js": {
+    "file": "assets/main-l0sNRNKZ.js",
+    "name": "main",
+    "src": "resources/js/main.js",
+    "isEntry": true
+  },
+  "resources/js/main.min.js": {
+    "file": "assets/main.min-DZ6iSsKk.js",
+    "name": "main.min",
+    "src": "resources/js/main.min.js",
     "isEntry": true
   }
 }

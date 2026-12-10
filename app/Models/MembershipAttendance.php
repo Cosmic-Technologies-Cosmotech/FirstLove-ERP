@@ -27,4 +27,26 @@ class MembershipAttendance extends Model
     {
         return $this->belongsTo(Bacenta::class, 'bacenta_id');
     }
+
+    public function service()
+    {
+        return $this->belongsTo(Service::class, 'service_id');
+    }
+
+    public function presentMembers()
+    {
+        return Member::whereIn('id', $this->presentMemberIds())->get();
+    }
+
+    public function presentMemberIds()
+    {
+        $userIds = $this->user_ids ?? [];
+
+        if (is_string($userIds)) {
+            $decoded = json_decode($userIds, true);
+            $userIds = is_array($decoded) ? $decoded : [];
+        }
+
+        return collect($userIds)->map(fn ($id) => (int) $id)->filter()->values()->all();
+    }
 }

@@ -25,23 +25,29 @@ class ServiceController extends Controller
     
         $validatedData = $request->validate($rules);
     
+        $isSundayService = $request->boolean('sunday_service');
+
         if ($request->has('id')) {
             // Update existing service
             $service = Service::findOrFail($request->id);
             $service->update([
                 'name' => $validatedData['name'],
-                'is_special' => $request->has('is_special') ? $request->is_special : false,
-                'bacenta_level' => $request->has('bacenta_level') ? $request->bacenta_level : false,
-                'sunday_service' => $request->has('sunday_service') ? $request->sunday_service : false,
+                'is_special' => $request->boolean('is_special'),
+                'bacenta_level' => $request->boolean('bacenta_level'),
+                'sunday_service' => $isSundayService,
             ]);
         } else {
             // Create a new service
-            Service::create([
+            $service = Service::create([
                 'name' => $validatedData['name'],
-                'is_special' => $request->has('is_special') ? $request->is_special : false,
-                'bacenta_level' => $request->has('bacenta_level') ? $request->bacenta_level : false,
-                'sunday_service' => $request->has('sunday_service') ? $request->sunday_service : false,
+                'is_special' => $request->boolean('is_special'),
+                'bacenta_level' => $request->boolean('bacenta_level'),
+                'sunday_service' => $isSundayService,
             ]);
+        }
+
+        if ($isSundayService) {
+            Service::where('id', '!=', $service->id)->update(['sunday_service' => false]);
         }
     
         return to_route('service.index');
