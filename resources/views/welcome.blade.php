@@ -1,115 +1,87 @@
 @extends('layouts.landing')
 
+@section('title', 'Welcome | First Love Arusha')
+@section('description', 'Welcome to First Love Arusha. Sign in to your admin or Bacenta account to care for our church family.')
+
 @section('content')
-<div class="relative w-full h-screen overflow-hidden bg-gray-900">
+<div class="welcome-page">
+    <a class="welcome-skip" href="#login-options">Skip to login options</a>
 
-    <!-- Subtle Animated Light Gradient -->
-    <div class="absolute inset-0 bg-gradient-to-tr from-yellow-500/10 via-pink-500/10 to-purple-600/10 animate-gradientMove"></div>
+    <header class="welcome-header">
+        <a class="welcome-brand" href="{{ route('welcome') }}" aria-label="First Love Arusha home">
+            <span class="welcome-brand-mark">
+                <img src="{{ asset('images/login_logo.png') }}" alt="" width="48" height="48">
+            </span>
+            <span class="welcome-brand-name">First Love<span>ARUSHA</span></span>
+        </a>
 
-    <!-- Artistic Collage with 14 images -->
-    <div class="absolute inset-0">
-        <img src="{{ asset('images/church1.jpg') }}" class="absolute top-0 left-0 w-1/3 h-1/2 object-cover transform animate-slowZoom" alt="Church 1">
-        <img src="{{ asset('images/church2.jpg') }}" class="absolute top-1/4 left-1/3 w-1/4 h-1/3 object-cover transform animate-slowZoom delay-2000" alt="Church 2">
-        <img src="{{ asset('images/church3.jpg') }}" class="absolute bottom-0 right-0 w-1/3 h-1/2 object-cover transform animate-slowZoom delay-4000" alt="Church 3">
-        <img src="{{ asset('images/church4.jpg') }}" class="absolute top-1/2 left-1/2 w-1/4 h-1/4 object-cover transform animate-slowZoom delay-6000" alt="Church 4">
-        <img src="{{ asset('images/church5.jpg') }}" class="absolute top-0 right-1/4 w-1/5 h-1/3 object-cover transform animate-slowZoom delay-8000" alt="Church 5">
-        <img src="{{ asset('images/church6.jpg') }}" class="absolute bottom-10 left-10 w-1/4 h-1/3 object-cover transform animate-slowZoom delay-10000" alt="Church 6">
-        <img src="{{ asset('images/church7.jpg') }}" class="absolute top-10 right-10 w-1/4 h-1/3 object-cover transform animate-slowZoom delay-12000" alt="Church 7">
-        <img src="{{ asset('images/church8.jpg') }}" class="absolute top-1/3 left-0 w-1/5 h-1/3 object-cover transform animate-slowZoom delay-14000" alt="Church 8">
-        <img src="{{ asset('images/church9.jpg') }}" class="absolute bottom-1/4 right-1/3 w-1/4 h-1/3 object-cover transform animate-slowZoom delay-16000" alt="Church 9">
-        <img src="{{ asset('images/church10.jpg') }}" class="absolute top-1/3 right-1/2 w-1/5 h-1/3 object-cover transform animate-slowZoom delay-18000" alt="Church 10">
-        <img src="{{ asset('images/church11.jpg') }}" class="absolute bottom-0 left-1/2 w-1/3 h-1/3 object-cover transform animate-slowZoom delay-20000" alt="Church 11">
-        <img src="{{ asset('images/church12.jpg') }}" class="absolute top-1/4 right-0 w-1/4 h-1/3 object-cover transform animate-slowZoom delay-22000" alt="Church 12">
-        <img src="{{ asset('images/church13.jpg') }}" class="absolute bottom-1/3 left-1/3 w-1/5 h-1/4 object-cover transform animate-slowZoom delay-24000" alt="Church 13">
-        <img src="{{ asset('images/church14.jpg') }}" class="absolute top-0 right-0 w-1/4 h-1/3 object-cover transform animate-slowZoom delay-26000" alt="Church 14">
-    </div>
-
-    <!-- Overlay Content -->
-<div class="absolute inset-0 flex flex-col items-center justify-center text-center z-10 px-4">
-    <!-- Background overlay stays -->
-    <div class="absolute inset-0 bg-black bg-opacity-40"></div>
-
-    <div class="relative z-20 animate-fadeIn space-y-6 max-w-5xl mx-auto">
-        <!-- Logo -->
-        <img src="{{ asset('images/Logo1.png') }}"
-             alt="Church Logo"
-             class="w-40 sm:w-48 md:w-56 h-40 sm:h-48 md:h-56 mb-4 object-contain mx-auto animate-bounceIn drop-shadow-2xl">
-
-        <!-- Main Heading -->
-        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white drop-shadow-3xl mb-4 animate-fadeInUp glow-text">
-            First Love Arusha
-        </h1>
-
-        <!-- Description Paragraph -->
-        <p class="text-lg sm:text-xl md:text-2xl font-light text-white leading-relaxed max-w-3xl mx-auto mb-8 animate-fadeInUp delay-150 drop-shadow-2xl">
-            We believe in <span class="text-pink-400 font-semibold">Jesus</span>,
-            <span class="text-purple-300 font-semibold">soul winning</span>,
-            and <span class="text-blue-300 font-semibold">working</span> for the Lord all day long.
-        </p>
-
-        <!-- Buttons -->
-        <div class="flex flex-col sm:flex-row justify-center gap-4 animate-fadeInUp delay-300">
-            <a href="{{ route('login') }}"
-               class="px-6 py-2 sm:px-6 sm:py-2.5 bg-blue-600/50 backdrop-blur-sm text-white rounded-xl shadow-md hover:bg-blue-700 hover:scale-105 transition transform duration-300 text-sm sm:text-base font-semibold">
-                Admin Login
-            </a>
-            <a href="{{ route('bacenta.login') }}"
-               class="px-6 py-2 sm:px-6 sm:py-2.5 bg-green-600/50 backdrop-blur-sm text-white rounded-xl shadow-md hover:bg-green-700 hover:scale-105 transition transform duration-300 text-sm sm:text-base font-semibold">
-                Bacenta Login
-            </a>
+        <div class="welcome-header-right">
+            <span class="welcome-location">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                Arusha, Tanzania
+            </span>
+            <a class="welcome-sign-in" href="#login-options">Sign in <span aria-hidden="true">↗</span></a>
         </div>
-    </div>
+    </header>
+
+    <main class="welcome-main">
+        <div class="welcome-intro">
+            <p class="welcome-eyebrow"><span aria-hidden="true"></span> A church. A family. A home.</p>
+            <h1>One family.<br>One purpose.<br><em>First Love.</em></h1>
+            <p class="welcome-description">We believe in Jesus, soul winning, and working for the Lord all day long. Together, we care for every person and help our church family grow.</p>
+
+            <section class="welcome-access" id="login-options" aria-labelledby="welcome-access-title" tabindex="-1">
+                <div class="welcome-access-heading">
+                    <h2 id="welcome-access-title">Welcome back.</h2>
+                    <p>Choose your space to get started.</p>
+                </div>
+
+                <div class="welcome-login-grid">
+                    <a class="welcome-login-card welcome-login-admin" href="{{ route('login') }}" aria-labelledby="admin-login-title" aria-describedby="admin-login-description">
+                        <span class="welcome-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="6" height="6" rx="1.5"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.5"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.5"/><rect x="14.5" y="14.5" width="6" height="6" rx="1.5"/></svg>
+                        </span>
+                        <h3 id="admin-login-title">Admin Login</h3>
+                        <p id="admin-login-description">Care for the church.<br>Manage members and services.</p>
+                        <span class="welcome-card-action">Enter admin portal <span aria-hidden="true">↗</span></span>
+                    </a>
+
+                    <a class="welcome-login-card welcome-login-bacenta" href="{{ route('bacenta.login') }}" aria-labelledby="bacenta-login-title" aria-describedby="bacenta-login-description">
+                        <span class="welcome-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="7.5" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4.7a3 3 0 0 1 0 5.6M18 12.5a5 5 0 0 1 3 4.6V20"/></svg>
+                        </span>
+                        <h3 id="bacenta-login-title">Bacenta Login</h3>
+                        <p id="bacenta-login-description">Lead your community.<br>Connect members and attendance.</p>
+                        <span class="welcome-card-action">Enter Bacenta portal <span aria-hidden="true">↗</span></span>
+                    </a>
+                </div>
+
+                <p class="welcome-help">Need help signing in? Please contact your church administrator.</p>
+            </section>
+        </div>
+
+        <aside class="welcome-story" aria-label="Our church community">
+            <img class="welcome-story-image" src="{{ asset('images/church1.jpg') }}" alt="A congregation gathered together for a First Love church service" width="2048" height="1365" fetchpriority="high">
+            <div class="welcome-story-shade" aria-hidden="true"></div>
+
+            <div class="welcome-story-top">
+                <span class="welcome-photo-label"><span aria-hidden="true"></span> Life at First Love</span>
+                <svg class="welcome-story-star" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M24 2v44M2 24h44M8.5 8.5l31 31M8.5 39.5l31-31"/></svg>
+            </div>
+
+            <div class="welcome-story-bottom">
+                <p class="welcome-story-kicker">BETTER TOGETHER</p>
+                <h2>A place to belong.<br>A purpose to live for.</h2>
+                <p>Growing in faith. Serving with love.</p>
+                <div class="welcome-story-rule" aria-hidden="true"></div>
+                <span class="welcome-story-signature">This is First Love.</span>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="welcome-footer">
+        <p>&copy; {{ now()->year }} First Love Arusha</p>
+        <p>Made for the people. Built on love. <span aria-hidden="true">♡</span></p>
+    </footer>
 </div>
-
-
-
-<style>
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 80% { transform: scale(0.95); } 100% { transform: scale(1); } }
-.animate-fadeIn { animation: fadeIn 1s ease forwards; }
-.animate-fadeInUp { animation: fadeInUp 1s ease forwards; }
-.animate-bounceIn { animation: bounceIn 1s ease forwards; }
-.delay-150 { animation-delay: 0.15s; }
-.delay-300 { animation-delay: 0.3s; }
-
-@keyframes slowZoom {
-  0% { transform: scale(1) translate(0, 0); }
-  50% { transform: scale(1.05) translate(10px, 10px); }
-  100% { transform: scale(1) translate(0, 0); }
-}
-.animate-slowZoom { animation: slowZoom 20s ease-in-out infinite alternate; }
-.delay-2000 { animation-delay: 2s; }
-.delay-4000 { animation-delay: 4s; }
-.delay-6000 { animation-delay: 6s; }
-.delay-8000 { animation-delay: 8s; }
-.delay-10000 { animation-delay: 10s; }
-.delay-12000 { animation-delay: 12s; }
-.delay-14000 { animation-delay: 14s; }
-.delay-16000 { animation-delay: 16s; }
-.delay-18000 { animation-delay: 18s; }
-.delay-20000 { animation-delay: 20s; }
-.delay-22000 { animation-delay: 22s; }
-.delay-24000 { animation-delay: 24s; }
-.delay-26000 { animation-delay: 26s; }
-
-@keyframes gradientMove {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-.animate-gradientMove {
-  background-size: 200% 200%;
-  animation: gradientMove 15s ease infinite;
-}
-
-.glow-text, img {
-  filter: drop-shadow(0 0 10px rgba(255,255,255,0.3));
-}
-a:hover {
-    transform: scale(1.08);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
-}
-h1 { text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
-</style>
 @endsection
