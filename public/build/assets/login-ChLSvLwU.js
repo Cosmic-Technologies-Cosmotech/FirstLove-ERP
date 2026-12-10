@@ -1,0 +1,1 @@
+document.querySelectorAll("[data-password-toggle]").forEach(e=>{const r=document.getElementById(e.getAttribute("aria-controls"));r&&(e.hidden=!1,e.addEventListener("click",()=>{const t=r.type==="password";r.type=t?"text":"password",e.textContent=t?"Hide":"Show",e.setAttribute("aria-label",t?"Hide password":"Show password"),e.setAttribute("aria-pressed",String(t))}))});
