@@ -73,3 +73,43 @@ if (busingForm) {
     counts.forEach(input => input.addEventListener('input', updateBusingTotal));
     updateBusingTotal();
 }
+
+const membershipForm = document.querySelector('[data-membership-form]');
+if (membershipForm) {
+    const cards = [...membershipForm.querySelectorAll('[data-register-member]')];
+    const checkboxes = cards.map(card => card.querySelector('[data-member-checkbox]'));
+    const preserved = Number(membershipForm.dataset.preservedCount) || 0;
+    const updateAttendance = () => {
+        let selected = 0;
+        cards.forEach((card, index) => {
+            const present = checkboxes[index].checked;
+            if (present) selected++;
+            card.querySelector('[data-member-status]').textContent = present ? 'Present' : 'Not marked';
+        });
+        membershipForm.querySelector('[data-membership-selected]').textContent = selected.toLocaleString();
+        membershipForm.querySelector('[data-membership-unselected]').textContent = (cards.length - selected).toLocaleString();
+        membershipForm.querySelector('[data-membership-total]').textContent = (selected + preserved).toLocaleString();
+    };
+    checkboxes.forEach(input => input.addEventListener('change', updateAttendance));
+    const search = membershipForm.querySelector('[data-register-search]');
+    if (search) {
+        membershipForm.querySelector('[data-register-tools]').hidden = false;
+        membershipForm.querySelector('[data-register-search-note]').hidden = false;
+        const filterMembers = () => {
+            const term = search.value.trim().toLocaleLowerCase();
+            cards.forEach(card => { card.hidden = !card.dataset.searchText.includes(term); });
+            membershipForm.querySelector('[data-register-empty]').hidden = cards.some(card => !card.hidden);
+        };
+        search.addEventListener('input', filterMembers);
+        search.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
+        [['[data-select-shown]', true], ['[data-clear-shown]', false]].forEach(([selector, checked]) => {
+            membershipForm.querySelector(selector).addEventListener('click', () => {
+                cards.forEach((card, index) => { if (!card.hidden) checkboxes[index].checked = checked; });
+                updateAttendance();
+            });
+        });
+        filterMembers();
+    }
+    updateAttendance();
+    window.addEventListener('pageshow', updateAttendance);
+}
