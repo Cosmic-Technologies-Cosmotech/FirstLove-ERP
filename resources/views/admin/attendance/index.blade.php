@@ -2,7 +2,7 @@
 @section('modern', 'true')
 @section('title', 'Attendance')
 @section('content')
-<div class="fl-page-heading"><div><p class="db-eyebrow"><span></span> EVERY GATHERING. EVERY PERSON.</p><h1>See the family come together.</h1><p>Attendance across every Bacenta, brought into one clear picture.</p></div><a class="db-button db-button-secondary" href="{{ route('attendance.record') }}"><x-dashboard-icon name="plus"/>Record headcount</a></div>
+<div class="fl-page-heading"><div><p class="db-eyebrow"><span></span> EVERY GATHERING. EVERY PERSON.</p><h1>See the family come together.</h1><p>Attendance across every Bacenta, brought into one clear picture.</p></div><a class="db-button db-button-secondary" href="{{ route('attendance.record', ['service_id' => $selectedService && !$selectedService->bacenta_level ? $selectedService->id : null, 'service_date' => $serviceDate]) }}"><x-dashboard-icon name="plus"/>Record headcount</a></div>
 @if($services->isEmpty())
     <div class="fl-notice fl-notice-info"><div><strong>Start with a service.</strong><p><a href="{{ route('service.index') }}">Create a service</a> and choose the Sunday default to bring your attendance reports together.</p></div></div>
 @elseif(!$sundayService)

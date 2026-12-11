@@ -50,3 +50,26 @@ if (photoDialog) {
     });
     if (photoDialog.hasAttribute('data-open-on-load')) photoDialog.showModal();
 }
+
+const busingForm = document.querySelector('[data-busing-form]');
+if (busingForm) {
+    const counts = [...busingForm.querySelectorAll('[data-busing-count]')];
+    const updateBusingTotal = () => {
+        let total = 0;
+        let recorded = 0;
+        let valid = true;
+        for (const input of counts) {
+            const value = input.value.trim() || input.dataset.savedCount;
+            if (!input.validity.valid) valid = false;
+            if (value !== '') {
+                const count = Number(value);
+                if (!Number.isInteger(count) || count < 0) valid = false;
+                else { total += count; recorded++; }
+            }
+        }
+        busingForm.querySelector('[data-busing-total]').textContent = valid ? (recorded ? total.toLocaleString() : '—') : 'Check counts';
+        busingForm.querySelector('[data-busing-recorded]').textContent = recorded.toLocaleString();
+    };
+    counts.forEach(input => input.addEventListener('input', updateBusingTotal));
+    updateBusingTotal();
+}

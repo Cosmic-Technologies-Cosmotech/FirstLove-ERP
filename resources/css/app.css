@@ -4,6 +4,7 @@
 @import './workspace.css';
 @import './member-profile.css';
 @import './attendance.css';
+@import './attendance-recording.css';
 
 @tailwind base;
 @tailwind components;

@@ -9,6 +9,9 @@ use App\Models\Bacenta;
 use App\Models\Service;
 use App\Models\Attendance;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Models\UsherHeadcount;
 use App\Models\BusingAttendance;
 use App\Http\Controllers\Controller;
@@ -21,59 +24,77 @@ class AttendanceController extends Controller
         return view('admin.attendance.index', $report->build($report->selection($request)));
     }
 
-    public function record() {
-        $pageTitle = "Record Attendance";
+    public function record(Request $request)
+    {
+        $context = $this->recordingContext($request, true);
+        $records = UsherHeadcount::where('service_id', $context['selectedService']?->id ?? 0)
+            ->whereDate('service_date', $context['serviceDate'])->orderByDesc('id')->get();
+        $currentHeadcount = $request->filled('entry_id') ? $records->firstWhere('id', $request->integer('entry_id')) : $records->first();
+        $revision = $this->recordingRevision($records, 'headcount');
+        $headcounts = UsherHeadcount::with('service')->orderByDesc('service_date')->orderByDesc('id')->paginate(10)->withQueryString();
 
-        $headcounts = UsherHeadcount::orderBy('created_at', 'asc')->limit(5)->get();
-        // Services
-        $services = Service::where('bacenta_level', 0)->get();
-
-        return view('admin.attendance.record', compact('pageTitle', 'headcounts', 'services'));
+        return view('admin.attendance.record', $context + compact('records', 'currentHeadcount', 'revision', 'headcounts'));
     }
 
-    public function saveHeadcount(Request $request) {
-        $attendance = new UsherHeadcount();
+    public function saveHeadcount(Request $request)
+    {
+        $data = $request->validate([
+            'service_id' => ['required', 'integer', Rule::exists('services', 'id')->where('bacenta_level', 0)],
+            'service_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'headcount' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'entry_id' => ['nullable', 'integer', 'exists:usher_headcounts,id'],
+            'revision' => ['required', 'string', 'size:64'],
+        ]);
+        DB::transaction(function () use ($data) {
+            // Serialize submissions for this service, including simultaneous first entries.
+            Service::whereKey($data['service_id'])->lockForUpdate()->firstOrFail();
+            $records = UsherHeadcount::where('service_id', $data['service_id'])->whereDate('service_date', $data['service_date'])->get();
+            $this->checkRecordingRevision($records, 'headcount', $data['revision']);
+            $record = !empty($data['entry_id']) ? $records->firstWhere('id', (int) $data['entry_id']) : null;
+            if ((!empty($data['entry_id']) && !$record) || (empty($data['entry_id']) && $records->isNotEmpty())) {
+                throw ValidationException::withMessages(['headcount' => 'Load the saved headcount for this service and date before editing it.']);
+            }
+            $record ??= new UsherHeadcount();
+            $record->forceFill(collect($data)->only(['service_id', 'service_date', 'headcount'])->all())->save();
+        });
 
-        $attendance->service_id = $request->service_id;
-        $attendance->service_date = $request->service_date;
-        $attendance->headcount = $request->headcount;
-
-        $attendance->save();
-
-        return to_route('attendance.record');
+        return to_route('attendance.record', ['service_id' => $data['service_id'], 'service_date' => $data['service_date']])
+            ->with('success', 'Headcount saved successfully. Attendance results have been updated.');
     }
 
-    public function saveBusingAttendance(Request $request) {
-        // dd($request);
-
-        $serviceId = $request->input('service_id');
-        $serviceDate = $request->input('service_date');
-
-        $existBefore = BusingAttendance::where('service_id', $serviceId)
-            ->where('service_date', $serviceDate)
-            ->exists();
-
-        if ($existBefore) {
-            return back()->with('error', 'You cannot record multiple busing attendances for the same service on the same day.');
+    public function saveBusingAttendance(Request $request)
+    {
+        $data = $request->validate([
+            'service_id' => ['required', 'integer', 'exists:services,id'],
+            'service_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'counts' => ['required', 'array', 'min:1'],
+            'counts.*' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
+            'revision' => ['required', 'string', 'size:64'],
+        ], ['counts.*.integer' => 'Each busing count must be a whole number.', 'counts.*.min' => 'Busing counts cannot be negative.']);
+        $ids = array_keys($data['counts']);
+        if (collect($ids)->contains(fn ($id) => !preg_match('/^[1-9][0-9]*$/', (string) $id)) || Bacenta::whereIn('id', $ids)->count() !== count($ids)) {
+            throw ValidationException::withMessages(['counts' => 'One of the Bacentas is no longer available. Reload the page and try again.']);
         }
-
-        foreach ($request->all() as $key => $value) {
-            // Skip the known non-bacenta keys
-            if (in_array($key, ['_token', 'service_id', 'service_date'])) {
-                continue;
-            }
-
-            // Ensure key is numeric and value is not null
-            if (is_numeric($key) && $value !== null) {
-                BusingAttendance::create([
-                    'bacenta_id'   => $key,      // key is bacenta_id
-                    'bus_count'   => $value,    // value is the count
-                    'service_id'   => $serviceId,
-                    'service_date' => $serviceDate,
-                ]);
-            }
+        $counts = collect($data['counts'])->filter(fn ($count) => $count !== null && $count !== '');
+        if ($counts->isEmpty()) {
+            throw ValidationException::withMessages(['counts' => 'Enter a count for at least one Bacenta. Use 0 to confirm nobody came by bus.']);
         }
-        return to_route('attendance.index');
+        DB::transaction(function () use ($data, $counts) {
+            Service::whereKey($data['service_id'])->lockForUpdate()->firstOrFail();
+            $records = BusingAttendance::where('service_id', $data['service_id'])->whereDate('service_date', $data['service_date'])->get();
+            $this->checkRecordingRevision($records, 'bus_count', $data['revision']);
+            foreach ($counts as $id => $count) {
+                $existing = $records->where('bacenta_id', $id);
+                if ($existing->count() > 1) {
+                    throw ValidationException::withMessages(['counts.'.$id => 'This Bacenta has duplicate historical records. Resolve those records before changing this count.']);
+                }
+                $record = $existing->first() ?? new BusingAttendance();
+                $record->fill(['service_id' => $data['service_id'], 'service_date' => $data['service_date'], 'bacenta_id' => $id, 'bus_count' => $count])->save();
+            }
+        });
+
+        return to_route('attendance.busing', ['service_id' => $data['service_id'], 'service_date' => $data['service_date']])
+            ->with('success', 'Busing attendance saved successfully. Attendance results have been updated.');
     }
 
     public function attendance(Request $request) {
@@ -101,10 +122,52 @@ class AttendanceController extends Controller
         $mebership_attendance->save();
     }
 
-    public function busing_home(){
-        $bacentas = Bacenta::get();
-        $services = Service::get();
-        return view('admin.attendance.busing_attendance', compact('bacentas', 'services'));
+    public function busing_home(Request $request)
+    {
+        $context = $this->recordingContext($request);
+        $bacentas = Bacenta::orderByDesc('is_active')->orderBy('bacenta_name')->get();
+        $records = BusingAttendance::where('service_id', $context['selectedService']?->id ?? 0)
+            ->whereDate('service_date', $context['serviceDate'])->get();
+        $savedCounts = $records->groupBy('bacenta_id')->map(fn ($reports) => (int) $reports->sum('bus_count'));
+        $revision = $this->recordingRevision($records, 'bus_count');
+        $recentReports = BusingAttendance::select('service_id', 'service_date')->selectRaw('SUM(bus_count) as total, COUNT(DISTINCT bacenta_id) as groups_reported')
+            ->groupBy('service_id', 'service_date')->orderByDesc('service_date')->orderBy('service_id')->limit(6)->get();
+
+        return view('admin.attendance.busing_attendance', $context + compact('bacentas', 'savedCounts', 'revision', 'recentReports'));
+    }
+
+    private function recordingContext(Request $request, bool $headcount = false): array
+    {
+        $serviceRule = Rule::exists('services', 'id');
+        if ($headcount) $serviceRule->where('bacenta_level', 0);
+        $filters = $request->validate([
+            'service_id' => ['nullable', 'integer', $serviceRule],
+            'service_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'entry_id' => ['nullable', 'integer', 'exists:usher_headcounts,id'],
+        ]);
+        $entry = $headcount && !empty($filters['entry_id']) ? UsherHeadcount::findOrFail($filters['entry_id']) : null;
+        $services = Service::when($headcount, fn ($query) => $query->where('bacenta_level', 0))
+            ->orderByDesc('sunday_service')->orderBy('name')->get();
+        $serviceId = $entry?->service_id ?? ($filters['service_id'] ?? null);
+        $selectedService = $serviceId ? $services->firstWhere('id', (int) $serviceId) : $services->first();
+        abort_if($entry && !$selectedService, 404);
+        $serviceDate = $entry?->service_date ?? ($filters['service_date'] ?? Carbon::today()->startOfWeek(Carbon::SUNDAY)->toDateString());
+
+        return compact('services', 'selectedService', 'serviceDate');
+    }
+
+    private function recordingRevision($records, string $countColumn): string
+    {
+        return hash('sha256', $records->sortBy('id')->map(fn ($record) => [
+            $record->id, (int) $record->{$countColumn}, $record->updated_at?->toJSON(),
+        ])->values()->toJson());
+    }
+
+    private function checkRecordingRevision($records, string $countColumn, string $revision): void
+    {
+        if (!hash_equals($this->recordingRevision($records, $countColumn), $revision)) {
+            throw ValidationException::withMessages(['revision' => 'These records changed while this page was open. Review the latest saved counts shown below before saving again.']);
+        }
     }
 
     public function presentMembers(Request $request, AdminAttendanceReport $report)

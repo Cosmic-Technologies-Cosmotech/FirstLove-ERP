@@ -1,174 +1,26 @@
 @extends('layouts.app')
-
-@section('title', 'Attendance Records')
-
-<style>
-    .attendance-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        transition: all 0.3s ease;
-    }
-    .attendance-card:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 8px 16px rgba(0,0,0,0.06);
-    }
-</style>
-
-@section('header')
-    Attendance Records
-@endsection
-
+@section('modern', 'true')
+@section('title', 'Record headcount')
 @section('content')
-    <div class="min-h-screen bg-gray-50">
-        <!-- Ultra Compact Hero Section -->
-        <div class="bg-white border-b border-gray-200">
-            <div class="container mx-auto px-6 py-4">
-                <div class="flex items-center">
-                    <h1 class="text-xl font-bold text-gray-900 flex items-center">
-                        <i class="mdi mdi-church mr-2 text-gray-600"></i>
-                        Attendance Records
-                    </h1>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Content -->
-        <div class="container mx-auto px-6 py-4">
-            @if ($errors->any())
-                <div class="mb-4 p-3 rounded-lg border-l-4 bg-red-50 border-red-500 text-red-700">
-                    <div class="flex items-center">
-                        <i class="mdi mdi-alert-circle mr-2"></i>
-                        <ul class="list-disc list-inside text-sm">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
-
-            <div class="attendance-card rounded-xl p-4 shadow-lg">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h2 class="text-base font-bold text-gray-900">Sunday Attendance</h2>
-                        <p class="text-gray-600 text-xs">View and record attendance data for Sunday services</p>
-                    </div>
-                    <div class="bg-gray-100 rounded-full p-1">
-                        <i class="mdi mdi-calendar text-lg text-gray-600"></i>
-                    </div>
-                </div>
-
-                <div class="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
-                    <table class="w-full">
-                        <thead class="bg-gray-700 border-b border-gray-600">
-                        <tr>
-                            <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">Attendance Type</th>
-                            @foreach ($headcounts as $sunday)
-                                <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">{{ \Carbon\Carbon::parse($sunday->service_date)->format('M d, Y') }}</th>
-                            @endforeach
-                            <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">Action</th>
-                        </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                        <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-3 py-2 text-sm font-medium text-gray-900 bg-gray-50">Usher's Headcount</td>
-                            @foreach ($headcounts as $sunday)
-                                <td class="px-3 py-2 text-sm text-gray-900 bg-gray-50">{{ $sunday->headcount }}</td>
-                            @endforeach
-                            <td class="px-3 py-2 bg-gray-50">
-                                <button onclick="openModal('modal')" class="bg-gray-600 text-white px-3 py-1 rounded-lg font-medium shadow-md text-xs hover:bg-gray-700 transition-colors duration-200">
-                                    <i class="mdi mdi-plus mr-1"></i>
-                                    Record
-                                </button>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Record Modal -->
-        <div id="modal" class="modal fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 hidden p-4">
-            <div class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 transform transition-all">
-                <!-- Modal Header -->
-                <div class="bg-gradient-to-r from-gray-600 to-gray-700 px-6 py-4 rounded-t-xl">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-lg font-semibold text-white flex items-center">
-                            <i class="mdi mdi-plus-circle mr-2 text-xl"></i>
-                            Record Attendance
-                        </h3>
-                        <button onclick="closeModal('modal')" class="text-white/80 hover:text-white transition-colors">
-                            <i class="mdi mdi-close text-xl"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Modal Body -->
-                <div class="p-6">
-                    <form action="{{ route('attendance.headcount') }}" method="POST" class="space-y-4">
-                        @csrf
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Service</label>
-                            <div class="relative">
-                                <select name="service_id" required
-                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors appearance-none">
-                                    <option disabled selected value="">-- Select an Option --</option>
-                                    @foreach($services as $service)
-                                        <option value="{{ $service->id }}">{{ $service->name }}</option>
-                                    @endforeach
-                                </select>
-                                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                                    <i class="mdi mdi-chevron-down text-gray-400"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Service Date</label>
-                            <div class="relative">
-                                <input type="date" name="service_date" required
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors">
-                                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                                    <i class="mdi mdi-calendar text-gray-400"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Count</label>
-                            <div class="relative">
-                                <input type="number" name="headcount" required
-                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors"
-                                       placeholder="Enter headcount">
-                                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                                    <i class="mdi mdi-counter text-gray-400"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pt-4">
-                            <button type="submit" class="w-full bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors duration-200 font-medium">
-                                <i class="mdi mdi-check mr-2"></i>
-                                Submit
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <script>
-            function openModal(modal) {
-                let tmodal = document.getElementById(`${modal}`);
-                tmodal.classList.remove('hidden');
-            }
-
-            function closeModal(modal) {
-                let tModal = document.getElementById(`${modal}`);
-                tModal.classList.add('hidden');
-            }
-        </script>
-    </div>
-
+<div class="fl-page-heading"><div><p class="db-eyebrow"><span></span> EVERY PERSON COUNTS.</p><h1>A gathering, counted with care.</h1><p>Record the ushering team’s headcount and keep the church’s attendance picture up to date.</p></div><a class="db-button db-button-secondary" href="{{ route('attendance.index', ['service_id' => $selectedService?->id, 'service_date' => $serviceDate]) }}"><x-dashboard-icon name="chart"/>View results</a></div>
+@include('admin.attendance.recording-context', ['recordingRoute' => 'attendance.record'])
+<div class="rc-layout">
+    <section class="rc-entry" aria-labelledby="headcount-heading">
+        <div class="rc-entry-heading"><span class="rc-entry-icon"><x-dashboard-icon name="members"/></span><div><p class="db-eyebrow">{{ $currentHeadcount ? 'KEEP THE RECORD ACCURATE' : 'A NEW ATTENDANCE RECORD' }}</p><h2 id="headcount-heading">{{ $currentHeadcount ? 'Update headcount.' : 'Record headcount.' }}</h2></div><span class="rc-state {{ $currentHeadcount ? 'is-saved' : '' }}">{{ $currentHeadcount ? 'Recorded' : 'Not recorded' }}</span></div>
+        <div class="rc-selection"><strong>{{ $selectedService?->name ?? 'Choose a service to begin' }}</strong><span><x-dashboard-icon name="calendar"/>{{ \Carbon\Carbon::parse($serviceDate)->format('l, d F Y') }}</span></div>
+        @if($records->count() > 1)<div class="rc-legacy-note">This service/date has {{ $records->count() }} existing entries, totalling {{ number_format($records->sum('headcount')) }}. You are editing entry #{{ $currentHeadcount->id }} only. Use the history below to select another entry.</div>@endif
+        <form action="{{ route('attendance.headcount') }}" method="POST" class="rc-headcount-form">
+            @csrf
+            <input type="hidden" name="service_id" value="{{ $selectedService?->id }}"><input type="hidden" name="service_date" value="{{ $serviceDate }}"><input type="hidden" name="revision" value="{{ $revision }}">
+            @if($currentHeadcount)<input type="hidden" name="entry_id" value="{{ $currentHeadcount->id }}">@endif
+            <div class="rc-count-field"><x-form-input name="headcount" label="Total people present" type="number" :value="$currentHeadcount?->headcount" required min="0" max="2147483647" step="1" inputmode="numeric" placeholder="0" hint="Enter a whole number. Use 0 only when no one was present."/></div>
+            <p class="rc-saved-value">{{ $currentHeadcount ? 'Currently saved: '.number_format($currentHeadcount->headcount).' people. Saving replaces this entry’s count.' : 'No headcount has been saved for this service and date.' }}</p>
+            <div class="rc-form-footer"><span>Change the service or date using “Load register” above.</span><button type="submit" class="db-button db-button-primary" @disabled(!$selectedService)><x-dashboard-icon name="check"/>{{ $currentHeadcount ? 'Save changes' : 'Save headcount' }}</button></div>
+        </form>
+    </section>
+    <aside class="rc-guidance"><x-dashboard-icon name="heart"/><p class="db-eyebrow">BEHIND EVERY NUMBER</p><h2>A person.<br>A place in the family.</h2><p>The usher’s count helps us understand how many people gathered, including visitors and people outside the member register.</p><div><x-dashboard-icon name="check"/><span>Count everyone present for this service.</span></div><div><x-dashboard-icon name="calendar"/><span>Check the service and date before saving.</span></div><div><x-dashboard-icon name="chart"/><span>Headcount, membership, and busing stay separate in your results.</span></div></aside>
+</div>
+<section class="rc-history" aria-labelledby="headcount-history"><div class="rc-history-heading"><div><p class="db-eyebrow">THE STORY SO FAR</p><h2 id="headcount-history">Recent headcounts.</h2><p>All services, newest service dates first.</p></div><span>{{ number_format($headcounts->total()) }} records</span></div>
+    @if($headcounts->isNotEmpty())<div class="rc-history-list">@foreach($headcounts as $record)<article><span class="rc-history-date"><strong>{{ \Carbon\Carbon::parse($record->service_date)->format('d') }}</strong><small>{{ \Carbon\Carbon::parse($record->service_date)->format('M Y') }}</small></span><div class="rc-history-name"><h3>{{ $record->service?->name ?? 'Service' }}</h3><p>{{ \Carbon\Carbon::parse($record->service_date)->format('l') }} · Entry #{{ $record->id }}</p></div><span class="rc-history-number"><strong>{{ number_format($record->headcount) }}</strong><small>people</small></span><a class="db-button db-button-secondary" href="{{ route('attendance.record', ['entry_id' => $record->id]) }}">Edit<span class="db-sr-only"> headcount for {{ $record->service?->name }} on {{ $record->service_date }}</span><x-dashboard-icon name="edit"/></a></article>@endforeach</div><div class="fl-pagination rc-pagination">{{ $headcounts->links() }}</div>@else<div class="rc-empty"><span class="fl-card-icon"><x-dashboard-icon name="calendar"/></span><h3>Your first gathering starts the story.</h3><p>Saved headcounts will appear here, ready to review or correct.</p></div>@endif
+</section>
 @endsection

@@ -1,140 +1,21 @@
 @extends('layouts.app')
-
-@section('title', 'Busing Attendance')
-
-<style>
-  .attendance-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    transition: all 0.3s ease;
-  }
-  .attendance-card:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.06);
-  }
-</style>
-
-@section('header')
-  Busing Attendance
-@endsection
-
+@section('modern', 'true')
+@section('title', 'Busing attendance')
 @section('content')
-  <div class="min-h-screen bg-gray-50">
-    <!-- Ultra Compact Hero Section -->
-    <div class="bg-white border-b border-gray-200">
-      <div class="container mx-auto px-6 py-4">
-        <div class="flex items-center">
-          <h1 class="text-xl font-bold text-gray-900 flex items-center">
-            <i class="mdi mdi-bus mr-2 text-gray-600"></i>
-            Busing Attendance
-          </h1>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Content -->
-    <div class="container mx-auto px-6 py-4">
-      @if(session('error'))
-        <div class="mb-4 p-3 rounded-lg border-l-4 bg-red-50 border-red-500 text-red-700">
-          <div class="flex items-center">
-            <i class="mdi mdi-alert-circle mr-2"></i>
-            <p class="text-sm">{{ session('error') }}</p>
-          </div>
-        </div>
-      @endif
-
-      <div class="attendance-card rounded-xl p-4 shadow-lg">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-base font-bold text-gray-900">Number of Members in the Bus</h2>
-            <p class="text-gray-600 text-xs">Record bus attendance for all bacentas</p>
-          </div>
-          <div class="bg-gray-100 rounded-full p-1">
-            <i class="mdi mdi-bus text-lg text-gray-600"></i>
-          </div>
-        </div>
-
-        <form action="{{ route('attendance.busing.submit') }}" method="POST">
-          @csrf
-
-          <!-- Service and Date Row -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <!-- Service Dropdown -->
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Select Service</label>
-              <div class="relative">
-                <select name="service_id" required
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors appearance-none text-sm">
-                  <option disabled selected value="">Select a Service</option>
-                  @forelse($services as $service)
-                    <option value="{{ $service->id }}">{{ $service->name }}</option>
-                  @empty
-                  @endforelse
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <i class="mdi mdi-chevron-down text-gray-400 text-sm"></i>
-                </div>
-              </div>
-            </div>
-
-            <!-- Service Date Picker -->
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Service Date</label>
-              <div class="relative">
-                <input type="date" name="service_date" required
-                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors text-sm">
-                <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
-                  <i class="mdi mdi-calendar text-gray-400 text-sm"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bacenta Table -->
-          <div class="mb-4">
-            <div class="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
-              <table class="w-full">
-                <thead class="bg-gray-700 border-b border-gray-600">
-                <tr>
-                  <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">#</th>
-                  <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">Bacenta Name</th>
-                  <th class="px-3 py-2 text-left text-xs font-medium text-white uppercase tracking-wider">Bus Member Count</th>
-                </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                @forelse ($bacentas as $index => $bacenta)
-                  <tr class="hover:bg-gray-50 transition-colors">
-                    <td class="px-3 py-2 text-sm text-gray-900 bg-gray-50">{{ $index + 1 }}</td>
-                    <td class="px-3 py-2 text-sm font-medium text-gray-900 bg-gray-50">{{ $bacenta->bacenta_name }}</td>
-                    <td class="px-3 py-2 bg-gray-50">
-                      <input type="number" name="{{ $bacenta->id }}"
-                             class="w-full px-2 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-gray-500 transition-colors text-sm"
-                             placeholder="Enter Busing Number" min="0" required>
-                    </td>
-                  </tr>
-                @empty
-                  <tr>
-                    <td colspan="3" class="px-3 py-6 text-center text-gray-500">
-                      <i class="mdi mdi-bus text-2xl text-gray-300 mb-2 block"></i>
-                      No Bacenta Records Yet
-                    </td>
-                  </tr>
-                @endforelse
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Submit Button -->
-          <div class="flex justify-end">
-            <button type="submit" class="bg-gray-600 text-white px-4 py-2 rounded-lg font-medium shadow-md text-sm hover:bg-gray-700 transition-colors duration-200">
-              <i class="mdi mdi-check mr-1"></i>
-              Submit Attendance
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
+<div class="fl-page-heading"><div><p class="db-eyebrow"><span></span> MAKING ROOM FOR EVERYONE.</p><h1>Every journey brings us together.</h1><p>Record how many people travelled by bus from each Bacenta, one gathering at a time.</p></div><a class="db-button db-button-secondary" href="{{ route('attendance.index', ['service_id' => $selectedService?->id, 'service_date' => $serviceDate]) }}"><x-dashboard-icon name="chart"/>View results</a></div>
+@include('admin.attendance.recording-context', ['recordingRoute' => 'attendance.busing'])
+<form action="{{ route('attendance.busing.submit') }}" method="POST" class="rc-busing-form" data-busing-form>
+    @csrf
+    <input type="hidden" name="service_id" value="{{ $selectedService?->id }}"><input type="hidden" name="service_date" value="{{ $serviceDate }}"><input type="hidden" name="revision" value="{{ $revision }}">
+    <div class="rc-busing-summary"><span class="rc-bus-icon"><x-dashboard-icon name="bus"/></span><div><p class="db-eyebrow">THE JOURNEY TO CHURCH</p><h2>{{ $selectedService?->name ?? 'Choose a service to begin' }}</h2><span>{{ \Carbon\Carbon::parse($serviceDate)->format('l, d F Y') }}</span></div><div class="rc-busing-total"><span>Saved passengers</span><strong>{{ $savedCounts->isNotEmpty() ? number_format($savedCounts->sum()) : '—' }}</strong><small>{{ $savedCounts->count() }} of {{ $bacentas->count() }} Bacentas recorded</small></div></div>
+    <div class="rc-busing-grid"><section class="rc-register" aria-labelledby="busing-register-heading"><div class="rc-register-heading"><div><h2 id="busing-register-heading">The Bacenta register.</h2><p>Enter a count for each group you’re ready to report.</p></div><span>{{ $bacentas->count() }} groups</span></div>
+        @forelse($bacentas as $bacenta)
+            @php($saved = $savedCounts->get($bacenta->id))
+            <div class="rc-busing-row"><span class="rc-group-icon"><x-dashboard-icon name="groups"/></span><div class="rc-group-details"><label for="bus-{{ $bacenta->id }}">{{ $bacenta->bacenta_name }}</label><p>{{ $bacenta->location ?: 'Location not recorded' }}@if(!$bacenta->is_active)<span> · Inactive</span>@endif</p><small>{{ $saved !== null ? 'Saved: '.number_format($saved) : 'Not recorded yet' }}</small></div><div class="rc-bus-count"><label class="db-sr-only" for="bus-{{ $bacenta->id }}">Passengers from {{ $bacenta->bacenta_name }}</label><input id="bus-{{ $bacenta->id }}" name="counts[{{ $bacenta->id }}]" type="number" min="0" max="2147483647" step="1" inputmode="numeric" value="{{ old('counts.'.$bacenta->id, $saved) }}" placeholder="—" data-busing-count data-saved-count="{{ $saved }}" aria-describedby="busing-count-help @error('counts.'.$bacenta->id) bus-error-{{ $bacenta->id }} @enderror" aria-invalid="{{ $errors->has('counts.'.$bacenta->id) ? 'true' : 'false' }}"><span>passengers</span>@error('counts.'.$bacenta->id)<p class="fl-field-error" id="bus-error-{{ $bacenta->id }}">{{ $message }}</p>@enderror</div></div>
+        @empty
+            <div class="rc-empty"><span class="fl-card-icon"><x-dashboard-icon name="groups"/></span><h3>Start with a Bacenta.</h3><p>Create a Bacenta to begin recording its busing attendance.</p><a class="db-button db-button-primary" href="{{ route('bacenta.index') }}">Add Bacenta</a></div>
+        @endforelse
+    </section><aside class="rc-busing-aside"><section class="rc-review"><p class="db-eyebrow">READY WHEN YOU ARE</p><h2>A little care.<br>An accurate record.</h2><div class="rc-review-total"><span>Total after saving</span><output data-busing-total>{{ $savedCounts->isNotEmpty() ? number_format($savedCounts->sum()) : '—' }}</output><small><span data-busing-recorded>{{ $savedCounts->count() }}</span> / {{ $bacentas->count() }} Bacentas with a count</small></div><p id="busing-count-help"><strong>0 means no passengers.</strong> Leave an unreported group blank until you know its count. Clearing a saved field keeps its previous count.</p><p>Saving updates entered counts for this service and date. It does not add a second report.</p><button class="db-button rc-save-busing" type="submit" @disabled(!$selectedService || $bacentas->isEmpty())><x-dashboard-icon name="check"/>Save busing attendance</button><noscript><p>The preview total updates after you save.</p></noscript></section><div class="rc-small-note"><x-dashboard-icon name="heart"/><p>Every journey matters. Thank you for helping our church family gather.</p></div></aside></div>
+</form>
+<section class="rc-history" aria-labelledby="busing-history-heading"><div class="rc-history-heading"><div><p class="db-eyebrow">RECENT JOURNEYS</p><h2 id="busing-history-heading">Busing reports.</h2><p>Open a previous service date to review or complete its counts.</p></div><x-dashboard-icon name="bus"/></div><div class="rc-history-list">@forelse($recentReports as $report)<article><span class="rc-history-date"><strong>{{ \Carbon\Carbon::parse($report->service_date)->format('d') }}</strong><small>{{ \Carbon\Carbon::parse($report->service_date)->format('M Y') }}</small></span><div class="rc-history-name"><h3>{{ $services->firstWhere('id', $report->service_id)?->name ?? 'Service' }}</h3><p>{{ $report->groups_reported }} Bacentas recorded</p></div><span class="rc-history-number"><strong>{{ number_format($report->total) }}</strong><small>passengers</small></span><a class="db-button db-button-secondary" href="{{ route('attendance.busing', ['service_id' => $report->service_id, 'service_date' => $report->service_date]) }}">Open<x-dashboard-icon name="arrow"/></a></article>@empty<div class="rc-empty"><span class="fl-card-icon"><x-dashboard-icon name="bus"/></span><h3>Your first report starts here.</h3><p>Saved busing reports will appear here, newest dates first.</p></div>@endforelse</div></section>
 @endsection
