@@ -1,15 +1,16 @@
-<a class="db-nav-link is-current" href="{{ route('dashboard') }}" aria-current="page"><x-dashboard-icon name="home"/> Overview <span class="db-nav-dot"></span></a>
-<a class="db-nav-link" href="{{ route($isAdmin ? 'member.index' : 'members.index') }}"><x-dashboard-icon name="members"/> Members</a>
-@if ($isAdmin)
-    <a class="db-nav-link" href="{{ route('bacenta.index') }}"><x-dashboard-icon name="groups"/> Bacentas</a>
+<x-workspace-nav-link :route="$shellIsAdmin ? 'dashboard' : 'bacenta.dashboard'" icon="home" :active="request()->routeIs('dashboard', 'bacenta.dashboard')">Overview</x-workspace-nav-link>
+<x-workspace-nav-link :route="$shellIsAdmin ? 'member.index' : 'members.index'" icon="members" :active="request()->routeIs('member.*', 'members.*')">Members</x-workspace-nav-link>
+@if ($shellIsAdmin)
+    <x-workspace-nav-link route="bacenta.index" icon="groups" :active="request()->routeIs('bacenta.index', 'bacenta.member', 'bacenta.add')">Bacentas</x-workspace-nav-link>
 @endif
-<a class="db-nav-link" href="{{ route($isAdmin ? 'attendance.index' : 'membership.index') }}"><x-dashboard-icon name="chart"/> Attendance</a>
-@if ($isAdmin)
-    <a class="db-nav-link" href="{{ route('attendance.busing') }}"><x-dashboard-icon name="bus"/> Busing</a>
-    <a class="db-nav-link" href="{{ route('ministry.index') }}"><x-dashboard-icon name="heart"/> Sontas</a>
-    <a class="db-nav-link" href="{{ route('service.index') }}"><x-dashboard-icon name="calendar"/> Services</a>
+<x-workspace-nav-link :route="$shellIsAdmin ? 'attendance.index' : 'membership.index'" icon="chart" :active="request()->routeIs('attendance.*', 'membership.*') && !request()->routeIs('attendance.busing*')">Attendance</x-workspace-nav-link>
+@if ($shellIsAdmin)
+    <x-workspace-nav-link route="attendance.busing" icon="bus" :active="request()->routeIs('attendance.busing*')">Busing</x-workspace-nav-link>
+    <x-workspace-nav-link route="ministry.index" icon="heart" :active="request()->routeIs('ministry.*')">Sontas</x-workspace-nav-link>
+    <x-workspace-nav-link route="service.index" icon="calendar" :active="request()->routeIs('service.*')">Services</x-workspace-nav-link>
+    <x-workspace-nav-link route="profile.edit" icon="members" :active="request()->routeIs('profile.*')">My profile</x-workspace-nav-link>
 @endif
-<form class="db-signout" action="{{ route($isAdmin ? 'logout' : 'bacenta.logout') }}" method="POST">
+<form class="db-signout" action="{{ route($shellIsAdmin ? 'logout' : 'bacenta.logout') }}" method="POST">
     @csrf
     <button class="db-nav-link" type="submit"><x-dashboard-icon name="logout"/> Sign out</button>
 </form>

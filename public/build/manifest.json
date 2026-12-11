@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-DlrEpBhS.css",
+    "file": "assets/app-DIsAWS15.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -10,7 +10,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-l0sNRNKZ.js",
+    "file": "assets/app-CvSG40sc.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
@@ -49,6 +49,12 @@
     "file": "assets/main.min-DZ6iSsKk.js",
     "name": "main.min",
     "src": "resources/js/main.min.js",
+    "isEntry": true
+  },
+  "resources/js/workspace.js": {
+    "file": "assets/workspace-ojT3dHqQ.js",
+    "name": "workspace",
+    "src": "resources/js/workspace.js",
     "isEntry": true
   }
 }

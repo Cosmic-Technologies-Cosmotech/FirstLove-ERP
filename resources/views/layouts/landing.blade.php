@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('layouts.favicon')
     <title>@yield('title', 'First Love Arusha')</title>
     <meta name="description" content="@yield('description', 'First Love Arusha church portal.')">
     @vite('resources/css/app.css') <!-- Tailwind CSS -->

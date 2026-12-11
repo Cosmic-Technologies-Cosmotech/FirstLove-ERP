@@ -17,7 +17,7 @@ class MemberController extends Controller
      */
     public function index()
     {
-        $members = Member::with('bacenta')->with('fellowship')->paginate(10);
+        $members = Member::with(['bacenta', 'fellowship'])->orderBy('first_name')->paginate(20);
         $pageTitle = "Members";
         return view('admin.member.member', compact('members', 'pageTitle'));
     }
@@ -50,7 +50,7 @@ class MemberController extends Controller
             'bacenta_id' => 'required|exists:bacentas,id',
             'joined_at' => 'nullable|date|before_or_equal:today',
             'last_visited_at' => 'nullable|date|before_or_equal:today',
-            'ministry' => 'nullable|string|max:255',
+            'ministry' => 'nullable|integer|exists:ministries,id',
             'speaks_in_tongues' => 'nullable|boolean',
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',

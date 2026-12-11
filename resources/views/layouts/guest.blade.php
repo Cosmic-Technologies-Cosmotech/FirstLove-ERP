@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('layouts.favicon')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>First Love Arusha | Login</title>
 

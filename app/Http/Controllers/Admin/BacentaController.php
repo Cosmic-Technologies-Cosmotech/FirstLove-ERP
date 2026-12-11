@@ -3,57 +3,53 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Member;
 use App\Models\Bacenta;
+use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class BacentaController extends Controller
 {
-    public function index(){
-        $bacentas = Bacenta::with('leader')->withCount('members')->orderByDesc('members_count')->paginate(20);
-        $pageTitle = "Bacentas";
-        $leaders = Member::get();
-        return view('admin.bacenta.bacenta_list', compact('bacentas', 'leaders', 'pageTitle'));
+    public function index(Request $request)
+    {
+        $bacentas = Bacenta::with('leader')->withCount('members')->orderBy('bacenta_name')->paginate(12)->withQueryString();
+        $leaders = Member::orderBy('first_name')->get(['id', 'first_name', 'last_name']);
+        $editing = $request->filled('edit') ? Bacenta::findOrFail($request->integer('edit')) : null;
+        $activeCount = Bacenta::where('is_active', true)->count();
+
+        return view('admin.bacenta.bacenta_list', compact('bacentas', 'leaders', 'editing', 'activeCount'));
     }
 
-    public function eachBacentaMember(Request $request, $id){
-        $members = Member::where('bacenta_id', $id)->with('fellowship')->with('bacenta')->paginate(20);
+    public function eachBacentaMember(Request $request, $id)
+    {
+        $members = Member::where('bacenta_id', $id)->with(['fellowship', 'bacenta'])->paginate(20);
         $bacentaName = Bacenta::findOrFail($id);
+
         return view('admin.bacenta.member', compact('members', 'bacentaName'));
     }
 
-    public function addEdit(Request $request){
-        if($request->has('id')) {
-            $id = $request->id;
-            $bacenta = Bacenta::where('id', $id)->first();
+    public function addEdit(Request $request)
+    {
+        $request->validate(['id' => ['nullable', 'integer', 'exists:bacentas,id']]);
+        $bacenta = $request->filled('id') ? Bacenta::findOrFail($request->integer('id')) : new Bacenta();
+        $data = $request->validate([
+            'bacenta_name' => ['required', 'string', 'max:255'],
+            'bacenta_leader_id' => ['nullable', 'integer', 'exists:members,id'],
+            'location' => ['required', 'string', 'max:255'],
+            'is_active' => ['required', 'boolean'],
+            'username' => ['required', 'string', 'max:255', Rule::unique('bacentas', 'username')->ignore($bacenta->id)],
+            'password' => [$bacenta->exists ? 'nullable' : 'required', 'string', 'min:8', 'confirmed'],
+        ]);
 
-            $bacenta->bacenta_name = $request->bacenta_name;
-            $bacenta->bacenta_leader_id = $request->bacenta_leader_id;
-            $bacenta->location = $request->location;
-            $bacenta->is_active = $request->is_active;
-            $bacenta->username = $request->username;
-
-            if($request->filled('password')){
-                $bacenta->password = Hash::make($request->password);
-            }
-            $bacenta->save();
-
-            return to_route('bacenta.index');
-        } else {
-            $bacenta = new Bacenta();
-
-            $bacenta->bacenta_name = $request->bacenta_name;
-            $bacenta->bacenta_leader_id = $request->bacenta_leader_id;
-            $bacenta->location = $request->location;
-            $bacenta->is_active = $request->is_active;
-            $bacenta->username = $request->username;
-    
-            // TODO: Hash password
-            $bacenta->password = Hash::make($request->password);
-            $bacenta->save();
-    
-            return to_route('bacenta.index');
+        $password = $data['password'] ?? null;
+        unset($data['password']);
+        $bacenta->forceFill($data);
+        if ($password !== null && $password !== '') {
+            $bacenta->password = Hash::make($password);
         }
+        $bacenta->save();
+
+        return to_route('bacenta.index')->with('success', 'Bacenta saved successfully.');
     }
 }

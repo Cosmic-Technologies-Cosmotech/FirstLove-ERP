@@ -18,7 +18,7 @@ class MembersController extends Controller
 
         $bacenta = auth()->guard('bacenta')->user();
 
-        $members = Member::where('bacenta_id', $bacenta->id)->paginate(20);
+        $members = Member::where('bacenta_id', $bacenta->id)->with(['bacenta', 'fellowship'])->orderBy('first_name')->paginate(20);
 
         return view('bacenta.member.member', compact('pageTitle', 'members'));
     }
@@ -31,6 +31,7 @@ class MembersController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['bacenta_id' => auth()->guard('bacenta')->id()]);
         $validatedData = $request->validate([
             'first_name' => 'required|string|max:255',
             'middle_name' => 'nullable|string|max:255',
@@ -44,7 +45,7 @@ class MembersController extends Controller
             'bacenta_id' => 'required|exists:bacentas,id',
             'joined_at' => 'nullable|date|before_or_equal:today',
             'last_visited_at' => 'nullable|date|before_or_equal:today',
-            'ministry' => 'nullable|string|max:255',
+            'ministry' => 'nullable|integer|exists:ministries,id',
             'speaks_in_tongues' => 'nullable|boolean',
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',

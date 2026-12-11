@@ -9,6 +9,7 @@ export default defineConfig({
                 "resources/js/app.js",
                 "resources/js/login.js",
                 "resources/js/dashboard.js",
+                "resources/js/workspace.js",
                 "resources/css/main.css",
                 "resources/js/chart.sample.js",
                 "resources/js/chart.sample.min.js",

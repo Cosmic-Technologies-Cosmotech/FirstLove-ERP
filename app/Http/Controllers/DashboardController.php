@@ -16,7 +16,7 @@ class DashboardController extends Controller
         ]);
 
         // Match the web-first guard order on the shared dashboard route.
-        $isAdmin = Auth::guard('web')->check();
+        $isAdmin = Auth::guard('web')->check() && !$request->is('bacenta/*');
         $bacenta = $isAdmin ? null : Auth::guard('bacenta')->user();
         $viewer = $isAdmin ? Auth::guard('web')->user()->name : $bacenta->bacenta_name;
 

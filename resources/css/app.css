@@ -1,6 +1,7 @@
 @import './welcome.css';
 @import './login.css';
 @import './dashboard.css';
+@import './workspace.css';
 
 @tailwind base;
 @tailwind components;

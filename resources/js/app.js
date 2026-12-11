@@ -1,9 +1,5 @@
-// import './bootstrap';
+import './bootstrap';
+import Alpine from 'alpinejs';
 
-// import Alpine from 'alpinejs';
-
-// window.Alpine = Alpine;
-
-// Alpine.start();
-
-// console.log("I am here");
+window.Alpine = Alpine;
+Alpine.start();
