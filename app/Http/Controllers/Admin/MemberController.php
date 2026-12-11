@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use Carbon\Carbon;
+use App\Services\MemberPhoto;
+use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\Bacenta;
@@ -94,9 +96,9 @@ class MemberController extends Controller
      */
     public function edit($id)
     {
-        $member = Member::with('bacenta')->findOrFail($id);
-        $bacentas = Bacenta::get();
-        $ministries = Ministry::get();
+        $member = Member::with(['bacenta', 'fellowship'])->findOrFail($id);
+        $bacentas = Bacenta::orderBy('bacenta_name')->get();
+        $ministries = Ministry::orderBy('name')->get();
         $attendanceSummary = $this->attendanceSummary($member);
 
         return view('admin.member.details', compact('member', 'bacentas', 'ministries', 'attendanceSummary'));
@@ -115,13 +117,13 @@ class MemberController extends Controller
             'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Validate image if provided
             'dob' => 'nullable|date|before:today',
             'school' => 'nullable|string|max:255',
-            'phone' => 'required|string|regex:/^([0-9\s\-\+\(\)]*)$/', // Phone format validation
+            'phone' => ['required', 'string', 'max:255', 'regex:/^([0-9\s\-\+\(\)]*)$/', Rule::unique('members', 'phone')->ignore($member->id)],
             'whatsapp' => 'nullable|string|regex:/^([0-9\s\-\+\(\)]*)$/', // Optional, validate format
             'address' => 'nullable|string|max:1000',
             'bacenta_id' => 'required|exists:bacentas,id',
             'joined_at' => 'nullable|date|before_or_equal:today',
             'last_visited_at' => 'nullable|date|before_or_equal:today',
-            'ministry' => 'nullable|string|max:255',
+            'ministry' => 'nullable|integer|exists:ministries,id',
             'speaks_in_tongues' => 'nullable|boolean',
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',
@@ -129,37 +131,34 @@ class MemberController extends Controller
     
         // Handle file upload
         if ($request->hasFile('profile_picture')) {
-            $validatedData['profile_picture'] = $request->file('profile_picture')->store('profile_pictures', 'public');
+            $validatedData['profile_picture'] = app(MemberPhoto::class)->store($request->file('profile_picture'));
         }
     
         // Ensure boolean fields are properly cast
         $validatedData['speaks_in_tongues'] = $request->boolean('speaks_in_tongues');
         $validatedData['baptized'] = $request->boolean('baptized');
         $validatedData['nbs_certified'] = $request->boolean('nbs_certified');
-        // dd($request);
 
         $member->update($validatedData);
-        if (!$member->update($validatedData)) {
-            return back()->with('error', 'No changes detected or update failed.');
-        }
-        return redirect()->route('member.index')->with('success', 'Member updated successfully.');
+        return redirect()->route('member.details', $member->id)->with('success', 'Member updated successfully.');
     }
 
-    public function change_profile_image(Request $request){
-        $member = Member::findOrFail($request->member_id);
-        if ($request->hasFile('profile_picture')) {
-            $file = $request->file('profile_picture');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('profile_pictures'), $filename);
-            $member->profile_picture = 'profile_pictures/' . $filename;
-            $member->save();
-        }
-        return back()->with('success', 'Profile image updated successfully.');
+    public function change_profile_image(Request $request)
+    {
+        $data = $request->validateWithBag('photo', [
+            'member_id' => ['required', 'integer'],
+            'profile_picture' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+        ]);
+        $member = Member::findOrFail($data['member_id']);
+        $member->profile_picture = app(MemberPhoto::class)->store($request->file('profile_picture'));
+        $member->save();
+
+        return to_route('member.details', $member->id)->with('success', 'Member photo updated successfully.');
     }
 
     public function attendanceLog($id)
     {
-        $member = Member::with('bacenta')->findOrFail($id);
+        $member = Member::with(['bacenta', 'fellowship'])->findOrFail($id);
         $attendances = MembershipAttendance::with(['service', 'bacenta'])
             ->orderBy('service_date', 'desc')
             ->get()
@@ -172,9 +171,9 @@ class MemberController extends Controller
     private function attendanceSummary(Member $member): array
     {
         $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
-        $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
-        $attendances = MembershipAttendance::where('bacenta_id', $member->bacenta_id)
-            ->whereBetween('service_date', [$startOfMonth, $endOfMonth])
+        $today = Carbon::today()->toDateString();
+        $attendances = MembershipAttendance::with('service')->where('bacenta_id', $member->bacenta_id)
+            ->whereBetween('service_date', [$startOfMonth, $today])
             ->get();
 
         $totalServices = $attendances->count();
@@ -200,7 +199,9 @@ class MemberController extends Controller
             $badgeClass = 'bg-red-50 text-red-700 border-red-200';
         }
 
-        return compact('totalServices', 'attendedServices', 'percentage', 'level', 'description', 'barClass', 'badgeClass');
+        $recentAttendance = $attendances->sortByDesc('service_date')->take(4)->values();
+
+        return compact('totalServices', 'attendedServices', 'percentage', 'level', 'description', 'barClass', 'badgeClass', 'recentAttendance');
     }
 
     /**

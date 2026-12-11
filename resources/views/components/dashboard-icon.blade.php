@@ -1,6 +1,10 @@
 @props(['name'])
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {{ $attributes }}>
     @switch($name)
+        @case('camera') <path d="M8 5 9.5 3h5L16 5h4a1 1 0 0 1 1 1v13H3V6a1 1 0 0 1 1-1Z"/><circle cx="12" cy="12" r="4"/> @break
+        @case('edit') <path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14Z"/> @break
+        @case('phone') <path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 2a14 14 0 0 1-7-7l2-2Z"/> @break
+        @case('message') <path d="M21 11.5A9 9 0 0 1 7.5 19.3L3 21l1.7-4.5A9 9 0 1 1 21 11.5Z"/><path d="M8 9h8M8 13h5"/> @break
         @case('home') <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/> @break
         @case('members') <circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-17a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5v3"/> @break
         @case('groups') <path d="m3 10 9-7 9 7v11H3Zm6 11v-7h6v7M12 3v7m-3-3h6"/> @break

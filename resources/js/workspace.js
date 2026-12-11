@@ -30,3 +30,23 @@ if (photoInput && photoPreview && photoFeedback) {
 
 const errors = document.querySelector('[data-validation-errors]');
 if (errors) errors.focus();
+
+const memberEditor = document.querySelector('#edit-member');
+const openMemberEditor = () => {
+    if (!memberEditor) return;
+    memberEditor.open = true;
+    memberEditor.scrollIntoView({ block: 'start' });
+};
+document.querySelectorAll('[data-edit-member]').forEach(link => link.addEventListener('click', openMemberEditor));
+if (location.hash === '#edit-member') openMemberEditor();
+
+const photoDialog = document.querySelector('[data-photo-dialog]');
+if (photoDialog) {
+    document.querySelectorAll('[data-open-photo]').forEach(button => button.addEventListener('click', () => photoDialog.showModal()));
+    photoDialog.querySelector('[data-close-photo]').addEventListener('click', () => photoDialog.close());
+    photoDialog.addEventListener('click', event => {
+        const bounds = photoDialog.getBoundingClientRect();
+        if (event.target === photoDialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) photoDialog.close();
+    });
+    if (photoDialog.hasAttribute('data-open-on-load')) photoDialog.showModal();
+}
