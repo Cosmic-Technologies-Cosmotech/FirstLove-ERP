@@ -1,103 +1,18 @@
 @extends('layouts.app')
-
-@section('title', 'Present Members')
-
-@section('header')
-    Present Members
-@endsection
-
+@section('modern', 'true')
+@section('title', 'Members present')
 @section('content')
-    <div class="min-h-screen bg-gray-50">
-        <div class="bg-white border-b border-gray-200">
-            <div class="container mx-auto px-6 py-4">
-                <h1 class="text-xl font-bold text-gray-900 flex items-center">
-                    <i class="mdi mdi-account-check mr-2 text-gray-600"></i>
-                    Members Who Came
-                </h1>
-            </div>
-        </div>
-
-        <div class="container mx-auto px-6 py-4">
-            <form action="{{ route('attendance.present-members') }}" method="get" class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm mb-4">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Service</label>
-                        <select name="service_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
-                            <option value="all" @selected(request('service_id') === 'all')>All Services</option>
-                            @foreach($services as $service)
-                                <option value="{{ $service->id }}" @selected((string) request('service_id') === (string) $service->id)>
-                                    {{ $service->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Service Date</label>
-                        <input type="date" name="service_date" value="{{ request('service_date', $serviceDate) }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
-                    </div>
-                    <div class="flex items-end">
-                        <button type="submit" class="w-full bg-gray-700 text-white px-4 py-2 rounded-lg font-medium hover:bg-gray-800">
-                            Filter
-                        </button>
-                    </div>
-                </div>
-            </form>
-
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-                <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
-                    <div>
-                        <h2 class="font-semibold text-gray-900">{{ $selectedService->name ?? 'All Services' }}</h2>
-                        <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($serviceDate)->format('l, F j, Y') }}</p>
-                    </div>
-                    <span class="text-sm font-semibold text-gray-700">{{ $members->count() }} present</span>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full table-fixed">
-                        <thead class="bg-gray-700">
-                        <tr>
-                            <th class="w-4/12 px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Member</th>
-                            <th class="w-3/12 px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Bacenta</th>
-                            <th class="w-2/12 px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Phone</th>
-                            <th class="w-3/12 px-4 py-3 text-center text-xs font-medium text-white uppercase tracking-wider">Attendance</th>
-                        </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100 bg-white">
-                        @forelse($members as $member)
-                            <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center min-w-0">
-                                        @if($member->profile_picture)
-                                            <img src="{{ asset($member->profile_picture) }}" alt="{{ $member->first_name }}" class="w-10 h-10 rounded-full object-cover border border-gray-200 flex-shrink-0">
-                                        @else
-                                            <div class="w-10 h-10 rounded-full bg-gray-700 text-white flex items-center justify-center text-sm font-semibold flex-shrink-0">
-                                                {{ substr($member->first_name, 0, 1) }}{{ substr($member->last_name, 0, 1) }}
-                                            </div>
-                                        @endif
-                                        <div class="ml-3 min-w-0">
-                                            <p class="text-sm font-semibold text-gray-900 truncate">{{ $member->first_name }} {{ $member->last_name }}</p>
-                                            <p class="text-xs text-gray-500 truncate">{{ $member->school }}</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3 text-sm text-gray-700 truncate">{{ $member->bacenta->bacenta_name ?? '' }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-700 truncate">{{ $member->phone }}</td>
-                                <td class="px-4 py-3 text-center">
-                                    <a href="{{ route('member.attendance', $member->id) }}" class="inline-flex items-center justify-center gap-1 rounded-lg border border-gray-600 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-700 hover:text-white transition-colors">
-                                        <i class="mdi mdi-calendar-check text-sm"></i>
-                                        View Log
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="px-4 py-8 text-center text-gray-500">No members recorded for this filter.</td>
-                            </tr>
-                        @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+<a class="fl-back-link at-back" href="{{ route('attendance.index', ['service_id' => $serviceFilter, 'service_date' => $serviceDate]) }}">← Back to attendance results</a>
+<div class="fl-page-heading"><div><p class="db-eyebrow"><span></span> BEHIND EVERY NUMBER, A PERSON.</p><h1>The family who gathered.</h1><p>{{ $selectedBacenta ? $selectedBacenta->bacenta_name : 'All Bacentas' }} · {{ $allServices ? 'All services' : ($selectedService?->name ?? 'No service configured') }} · {{ \Carbon\Carbon::parse($serviceDate)->format('d M Y') }}</p></div></div>
+@include('admin.attendance.filters', ['attendanceFilterRoute' => 'attendance.present-members'])
+<section class="at-register" aria-labelledby="attendees-heading">
+    <div class="at-register-heading"><div><p class="db-eyebrow">PEOPLE AT THE HEART</p><h2 id="attendees-heading">Members present <span class="at-count-pill">{{ number_format($members->total()) }}</span></h2><p>Unique members identified in the submitted attendance lists.</p></div>@if($selectedBacenta)<a class="db-text-link" href="{{ route('attendance.present-members', ['service_id' => $serviceFilter, 'service_date' => $serviceDate]) }}">All Bacentas <x-dashboard-icon name="arrow"/></a>@endif</div>
+    @if($reportedTotal !== null && $reportedTotal !== $members->total())<div class="at-roster-note">The reported attendance count is {{ number_format($reportedTotal) }}. The list contains {{ number_format($members->total()) }} identifiable members; reports can contain counts without member names, and a person may appear in more than one report.</div>@endif
+    @if($members->isNotEmpty())
+        <div class="at-attendees"><table class="fl-member-table"><thead><tr><th scope="col">Member</th><th scope="col">Phone</th><th scope="col" class="fl-register-group">Current Bacenta</th><th scope="col"><span class="db-sr-only">Profile</span></th></tr></thead><tbody>@foreach($members as $member)<tr><td><a class="db-person" href="{{ route('member.details', $member->id) }}"><span class="db-avatar db-avatar-{{ $loop->index % 3 }}">@if($member->profile_picture)<img src="{{ asset($member->profile_picture) }}" alt="" width="36" height="36" loading="lazy">@else{{ mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1)) }}@endif</span><span><strong>{{ $member->first_name }} {{ $member->last_name }}</strong><small>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</small><small class="fl-register-mobile-group">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span></a></td><td class="fl-register-phone">{{ $member->phone }}</td><td class="fl-register-group"><span class="db-group-badge">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</span></td><td><a class="fl-profile-link" href="{{ route('member.details', $member->id) }}" aria-label="View {{ $member->first_name }} {{ $member->last_name }}"><x-dashboard-icon name="arrow"/></a></td></tr>@endforeach</tbody></table></div>
+    @else
+        <div class="at-empty-roster"><span class="fl-card-icon"><x-dashboard-icon name="members"/></span><h3>{{ $reportedTotal !== null && $reportedTotal > 0 ? 'A count, without a member list.' : 'No members listed for this selection.' }}</h3><p>{{ $reportedTotal !== null && $reportedTotal > 0 ? 'These reports include attendance counts but no matching member records.' : 'Choose another date or service, or wait for a Bacenta to submit its report.' }}</p></div>
+    @endif
+    <div class="fl-pagination at-pagination">{{ $members->links() }}</div>
+</section>
 @endsection

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use Carbon\Carbon;
+use App\Services\AdminAttendanceReport;
 use App\Models\Member;
 use App\Models\Bacenta;
 use App\Models\Service;
@@ -15,66 +16,9 @@ use App\Models\MembershipAttendance;
 
 class AttendanceController extends Controller
 {
-    public function index(Request $request) {
-        $pageTitle = "Attendance";
-        $error = "";
-
-        $services = Service::orderBy('name')->get();
-        $sundayService = Service::where('sunday_service', 1)->orderBy('id')->first();
-        $bacentaService = Service::where('bacenta_level', 1)->first();
-        $selectedService = $sundayService;
-        if ($request->input('service_id') === 'all') {
-            $selectedService = null;
-        } elseif ($request->filled('service_id')) {
-            $selectedService = Service::find($request->service_id);
-        }
-
-        if (!$request->filled('service_id') && !$sundayService) {
-            $error = "No Sunday service has been configured";
-        } elseif ($request->filled('service_id') && $request->input('service_id') !== 'all' && !$selectedService) {
-            $error = "Selected service not found";
-        }
-
-        $serviceDate = $request->filled('service_date')
-            ? Carbon::parse($request->service_date)->toDateString()
-            : Carbon::now()->startOfWeek(Carbon::SUNDAY)->toDateString();
-
-        $serviceId = $selectedService?->id;
-
-        $totalBacenta = Bacenta::where('is_active', 1)->count();
-        $allBacenta = Bacenta::where('is_active', 1)->get();
-        $ushersHeadcount = null;
-        $busingAttendace = 0;
-        $membershipAttendance = 0;
-
-        if (empty($error)) {
-            $ushersHeadcountQuery = UsherHeadcount::with('service')->whereDate('service_date', $serviceDate);
-            $busingAttendanceQuery = BusingAttendance::whereDate('service_date', $serviceDate);
-            $membershipAttendanceQuery = MembershipAttendance::whereDate('service_date', $serviceDate);
-
-            if ($serviceId) {
-                $ushersHeadcountQuery->where('service_id', $serviceId);
-                $busingAttendanceQuery->where('service_id', $serviceId);
-                $membershipAttendanceQuery->where('service_id', $serviceId);
-            }
-
-            $ushersHeadcount = (object) ['headcount' => $ushersHeadcountQuery->sum('headcount')];
-            $busingAttendace = $busingAttendanceQuery->sum('bus_count');
-            $membershipAttendance = $membershipAttendanceQuery->sum('member_count');
-
-            foreach($allBacenta as $each){
-                $attendanceQuery = MembershipAttendance::where('bacenta_id', $each->id)
-                    ->whereDate('service_date', $serviceDate);
-
-                if ($serviceId) {
-                    $attendanceQuery->where('service_id', $serviceId);
-                }
-
-                $each['attendance'] = $attendanceQuery->sum('member_count');
-            }
-        }
-
-        return view('admin.attendance.index', compact('pageTitle', 'ushersHeadcount', 'services', 'sundayService', 'selectedService', 'bacentaService', 'membershipAttendance', 'error', 'busingAttendace', 'serviceDate', 'totalBacenta', 'allBacenta'));
+    public function index(Request $request, AdminAttendanceReport $report)
+    {
+        return view('admin.attendance.index', $report->build($report->selection($request)));
     }
 
     public function record() {
@@ -163,28 +107,19 @@ class AttendanceController extends Controller
         return view('admin.attendance.busing_attendance', compact('bacentas', 'services'));
     }
 
-    public function presentMembers(Request $request)
+    public function presentMembers(Request $request, AdminAttendanceReport $report)
     {
-        $services = Service::orderBy('name')->get();
-        $serviceDate = $request->filled('service_date')
-            ? Carbon::parse($request->service_date)->toDateString()
-            : Carbon::now()->startOfWeek(Carbon::SUNDAY)->toDateString();
-
-        $selectedService = $request->filled('service_id') && $request->service_id !== 'all'
-            ? Service::find($request->service_id)
-            : null;
-
-        $attendancesQuery = MembershipAttendance::with(['bacenta', 'service'])
-            ->whereDate('service_date', $serviceDate);
-
-        if ($selectedService) {
-            $attendancesQuery->where('service_id', $selectedService->id);
-        }
-
-        $attendances = $attendancesQuery->orderBy('service_date', 'desc')->get();
+        $selection = $report->selection($request);
+        $attendances = MembershipAttendance::with(['bacenta', 'service'])
+            ->whereDate('service_date', $selection['serviceDate'])
+            ->when(!$selection['allServices'], fn ($query) => $query->where('service_id', $selection['selectedService']?->id ?? 0))
+            ->when($selection['selectedBacenta'], fn ($query) => $query->where('bacenta_id', $selection['selectedBacenta']->id))
+            ->get();
         $memberIds = $attendances->flatMap(fn ($attendance) => $attendance->presentMemberIds())->unique()->values();
-        $members = Member::with('bacenta')->whereIn('id', $memberIds)->orderBy('first_name')->get();
+        $members = Member::with(['bacenta', 'fellowship'])->whereIn('id', $memberIds)
+            ->orderBy('first_name')->paginate(25)->withQueryString();
+        $reportedTotal = $attendances->isNotEmpty() ? (int) $attendances->sum('member_count') : null;
 
-        return view('admin.attendance.present_members', compact('services', 'serviceDate', 'selectedService', 'attendances', 'members'));
+        return view('admin.attendance.present_members', $selection + compact('members', 'reportedTotal'));
     }
 }

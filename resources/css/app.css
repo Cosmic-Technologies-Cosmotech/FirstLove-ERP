@@ -3,6 +3,7 @@
 @import './dashboard.css';
 @import './workspace.css';
 @import './member-profile.css';
+@import './attendance.css';
 
 @tailwind base;
 @tailwind components;

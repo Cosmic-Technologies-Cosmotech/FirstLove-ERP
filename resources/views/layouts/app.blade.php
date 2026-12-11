@@ -18,9 +18,6 @@
         <link rel="stylesheet" href="https://cdn.materialdesignicons.com/4.9.95/css/materialdesignicons.min.css">
     @endif
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/dashboard.js', 'resources/js/workspace.js'])
-    @if (request()->routeIs('attendance.index'))
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js"></script>
-    @endif
     @stack('styles')
 </head>
 <body class="db-page">
