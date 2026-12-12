@@ -38,7 +38,7 @@ class MembersController extends Controller
             'first_name' => 'required|string|max:255',
             'middle_name' => 'nullable|string|max:255',
             'last_name' => 'required|string|max:255',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Validate image if provided
+            'profile_picture' => MemberPhoto::rules(),
             'dob' => 'nullable|date|before:today',
             'school' => 'nullable|string|max:255',
             'phone' => 'required|string|unique:members,phone|regex:/^([0-9\s\-\+\(\)]*)$/', // Phone format validation
@@ -51,22 +51,12 @@ class MembersController extends Controller
             'speaks_in_tongues' => 'nullable|boolean',
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',
-        ]);
+        ], MemberPhoto::messages());
 
-        // Handle file upload
-        // This will not work because of hostinger storage link limitation
-        //if ($request->hasFile('profile_picture')) {
-        //    $validatedData['profile_picture'] = $request->file('profile_picture')->store('profile_pictures', 'public');
-        //}
-
-        //makeshift code for top reason
         if ($request->hasFile('profile_picture')) {
-            $file = $request->file('profile_picture');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('profile_pictures'), $filename);
-            $validatedData['profile_picture'] = 'profile_pictures/' . $filename;
+            $validatedData['profile_picture'] = app(MemberPhoto::class)->store($request->file('profile_picture'));
         }
-    
+
         // Ensure boolean fields are properly cast
         $validatedData['speaks_in_tongues'] = $request->boolean('speaks_in_tongues');
         $validatedData['baptized'] = $request->boolean('baptized');
@@ -81,10 +71,10 @@ class MembersController extends Controller
     {
         $data = $request->validateWithBag('photo', [
             'member_id' => ['required', 'integer'],
-            'profile_picture' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
-        ]);
+            'profile_picture' => MemberPhoto::rules(required: true),
+        ], MemberPhoto::messages());
         $member = Member::where('bacenta_id', auth()->guard('bacenta')->id())->findOrFail($data['member_id']);
-        $member->profile_picture = app(MemberPhoto::class)->store($request->file('profile_picture'));
+        $member->profile_picture = app(MemberPhoto::class)->store($request->file('profile_picture'), 'photo');
         $member->save();
 
         return to_route('members.detail', $member->id)->with('success', 'Member photo updated successfully.');
@@ -159,7 +149,7 @@ class MembersController extends Controller
             'first_name' => 'required|string|max:255',
             'middle_name' => 'nullable|string|max:255',
             'last_name' => 'required|string|max:255',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Validate image if provided
+            'profile_picture' => MemberPhoto::rules(),
             'dob' => 'nullable|date|before:today',
             'school' => 'nullable|string|max:255',
             'phone' => ['required', 'string', 'max:255', 'regex:/^([0-9\s\-\+\(\)]*)$/', Rule::unique('members', 'phone')->ignore($member->id)],
@@ -172,7 +162,7 @@ class MembersController extends Controller
             'speaks_in_tongues' => 'nullable|boolean',
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',
-        ]);
+        ], MemberPhoto::messages());
     
         // Handle file upload
         if ($request->hasFile('profile_picture')) {

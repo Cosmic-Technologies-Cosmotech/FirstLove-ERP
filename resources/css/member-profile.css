@@ -5,8 +5,8 @@
 .mp-hero::after { content:''; position:absolute; pointer-events:none; width:370px; height:370px; border:1px solid #e3edcf12; border-radius:50%; right:-80px; top:-210px; box-shadow:0 0 0 50px #e3edcf06,0 0 0 100px #e3edcf04; }
 .mp-identity { display:flex; align-items:center; gap:26px; min-width:0; z-index:1; }
 .mp-portrait { position:relative; flex:none; display:grid; place-items:center; width:114px; height:114px; border:5px solid #ffffff19; border-radius:50%; background:#dfe8ce; color:#45603d; }
-.mp-portrait > span { font-family:Georgia,serif; font-size:40px; letter-spacing:-2px; }
-.mp-portrait > img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.mp-portrait-crop { position:relative; display:grid; place-items:center; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; border-radius:50%; isolation:isolate; }
+.mp-portrait-crop .member-photo-fallback { font-family:Georgia,serif; font-size:40px; letter-spacing:-2px; }
 .mp-camera { position:absolute; display:grid; place-items:center; width:36px; height:36px; right:-4px; bottom:-3px; border:3px solid #244035; border-radius:50%; background:#f3f6e9; color:#48613c; cursor:pointer; }
 .mp-camera svg { width:17px; height:17px; }
 .mp-camera:hover { background:#dfe8ce; }
@@ -143,7 +143,7 @@
     .mp-hero { padding:28px 22px 0; border-radius:16px; gap:24px; }
     .mp-identity { flex-direction:column; align-items:flex-start; gap:20px; }
     .mp-portrait { width:88px; height:88px; }
-    .mp-portrait > span { font-size:32px; }
+    .mp-portrait-crop .member-photo-fallback { font-size:32px; }
     .mp-identity h1 { font-size:36px; }
     .mp-identity .db-eyebrow { font-size:7px; letter-spacing:1.3px; }
     .mp-identity-tags { gap:6px; }

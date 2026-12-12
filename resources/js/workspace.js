@@ -1,29 +1,77 @@
+document.querySelectorAll('[data-member-photo]').forEach(image => {
+    const showFallback = () => { image.hidden = true; };
+    image.addEventListener('error', showFallback);
+    if (image.complete && image.naturalWidth === 0) showFallback();
+});
+
 const photoInput = document.querySelector('[data-photo-input]');
 const photoPreview = document.querySelector('[data-photo-preview]');
 const photoFeedback = document.querySelector('[data-photo-feedback]');
 let photoUrl;
 
 if (photoInput && photoPreview && photoFeedback) {
-    photoInput.addEventListener('change', () => {
+    const clearPhoto = photoInput.form.querySelector('[data-clear-photo]');
+    let selection = 0;
+    const feedback = (message, invalid = false) => {
+        photoInput.setCustomValidity(invalid ? message : '');
+        photoInput.setAttribute('aria-invalid', String(invalid));
+        photoFeedback.textContent = message;
+        photoFeedback.dataset.error = String(invalid);
+    };
+    const releasePreview = () => {
         if (photoUrl) URL.revokeObjectURL(photoUrl);
+        photoUrl = undefined;
         photoPreview.hidden = true;
         photoPreview.removeAttribute('src');
-        photoFeedback.textContent = '';
-        photoInput.setCustomValidity('');
+    };
+    photoInput.addEventListener('change', () => {
+        const currentSelection = ++selection;
+        releasePreview();
+        feedback('');
         const file = photoInput.files[0];
+        if (clearPhoto) clearPhoto.hidden = !file;
         if (!file) return;
 
-        if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2 * 1024 * 1024) {
-            const message = 'Choose a JPG or PNG photo no larger than 2 MB.';
-            photoInput.setCustomValidity(message);
-            photoFeedback.textContent = message;
+        const extension = file.name.split('.').pop().toLowerCase();
+        if (!['image/jpeg', 'image/png'].includes(file.type) && !(file.type === '' && ['jpg', 'jpeg', 'png'].includes(extension))) {
+            feedback('Unsupported format. Choose a JPG/JPEG or PNG. Convert HEIC/HEIF, WebP or GIF first; renaming a file does not convert it.', true);
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            feedback('This photo exceeds the 2 MB limit. Compress it or choose a smaller photo.', true);
+            return;
+        }
+        if (file.size === 0) {
+            feedback('This file is empty. Choose another JPG or PNG photo.', true);
             return;
         }
 
+        feedback('Checking photo…', true);
         photoUrl = URL.createObjectURL(file);
-        photoPreview.src = photoUrl;
-        photoPreview.hidden = false;
-        photoFeedback.textContent = file.name;
+        const candidateUrl = photoUrl;
+        const candidate = new Image();
+        candidate.onload = () => {
+            if (currentSelection !== selection) return;
+            if (candidate.naturalWidth > 4096 || candidate.naturalHeight > 4096) {
+                releasePreview();
+                feedback(`This photo is ${candidate.naturalWidth} × ${candidate.naturalHeight} pixels. Resize it to a maximum of 4096 × 4096 pixels.`, true);
+                return;
+            }
+            photoPreview.src = candidateUrl;
+            photoPreview.hidden = false;
+            feedback(`${file.name} · Ready to upload. Your photo is saved only when you submit the form.`);
+        };
+        candidate.onerror = () => {
+            if (currentSelection !== selection) return;
+            releasePreview();
+            feedback('This photo is damaged or unreadable. Export a fresh JPG or PNG and try again.', true);
+        };
+        candidate.src = candidateUrl;
+    });
+    clearPhoto?.addEventListener('click', () => {
+        photoInput.value = '';
+        photoInput.dispatchEvent(new Event('change'));
+        feedback('Selection cleared. Choose another photo' + (photoInput.required ? ' before saving.' : ' or save the member without a photo.'));
     });
     window.addEventListener('pagehide', () => { if (photoUrl) URL.revokeObjectURL(photoUrl); });
 }

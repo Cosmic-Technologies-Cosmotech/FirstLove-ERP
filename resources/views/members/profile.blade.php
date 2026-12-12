@@ -16,7 +16,7 @@
 <section class="mp-hero" aria-labelledby="member-name">
     <div class="mp-identity">
         <div class="mp-portrait">
-            @if($member->profile_picture)<img src="{{ asset($member->profile_picture) }}" alt="{{ $fullName }}">@else<span>{{ $initials }}</span>@endif
+            <div class="mp-portrait-crop"><x-member-photo :member="$member" :alt="$fullName" :lazy="false"/></div>
             <button type="button" class="mp-camera" data-open-photo aria-label="Change photo for {{ $fullName }}"><x-dashboard-icon name="camera"/></button>
         </div>
         <div class="mp-identity-copy"><p class="db-eyebrow">ONE PERSON. PART OF THE FAMILY.</p><h1 id="member-name">{{ $fullName }}</h1><div class="mp-identity-tags"><span><x-dashboard-icon name="groups"/>{{ $member->bacenta?->bacenta_name ?? 'No Bacenta assigned' }}</span><span><x-dashboard-icon name="heart"/>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</span></div></div>
@@ -95,8 +95,10 @@
         @csrf
         <input type="hidden" name="member_id" value="{{ $member->id }}">
         <div class="fl-photo-preview"><span>{{ $initials }}</span><img alt="New member photo preview" data-photo-preview hidden></div>
-        <label for="profile_picture" class="db-sr-only">New member photo</label><input id="profile_picture" type="file" name="profile_picture" accept="image/jpeg,image/png" required data-photo-input aria-describedby="photo-hint photo-feedback">
-        <p id="photo-hint" class="fl-field-hint">JPG or PNG, up to 2 MB.</p><p id="photo-feedback" class="fl-field-hint" data-photo-feedback aria-live="polite"></p>
+        <x-photo-guidance/>
+        <label for="profile_picture" class="db-sr-only">New member photo</label><input id="profile_picture" type="file" name="profile_picture" accept="image/*" required data-photo-input aria-describedby="photo-hint photo-feedback">
+        <p id="photo-feedback" class="fl-field-hint" data-photo-feedback aria-live="polite"></p>
+        <button type="button" class="db-text-link photo-clear" data-clear-photo hidden>Clear selection</button>
         @foreach($errors->photo->all() as $error)<p class="fl-field-error" role="alert">{{ $error }}</p>@endforeach
         <button type="submit" class="db-button db-button-primary fl-save"><x-dashboard-icon name="check"/>Save photo</button>
     </form>
