@@ -46,7 +46,7 @@
             @yield('content')
             {{ $slot ?? '' }}
         </main>
-        <footer class="db-footer"><span>First Love Arusha</span><span>SSMG · Shabby shepherding must go. Every person known, every story shepherded. <span aria-hidden="true">♡</span></span></footer>
+        <footer class="db-footer"><span>First Love Arusha</span><span>SSMG · SSSHABBIE SHEPHERDING MUUSSSTTT GO. Every person known, every story shepherded. <span aria-hidden="true">♡</span></span></footer>
     </div>
     @stack('scripts')
 @include('components.page-guide')
