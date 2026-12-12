@@ -27,6 +27,14 @@ class MembersController extends Controller
         return view('bacenta.member.member', compact('pageTitle', 'members'));
     }
 
+    public function shepherds()
+    {
+        $bacenta = auth('bacenta')->user();
+        $members = Member::where('bacenta_id', $bacenta->id)->where('is_shepherd', true)
+            ->with(['bacenta', 'fellowship'])->orderBy('first_name')->orderBy('id')->paginate(20);
+        return view('bacenta.member.shepherds', compact('members', 'bacenta'));
+    }
+
     function create() {
         $bacenta = auth()->guard('bacenta')->user();
         $ministries = Ministry::where('status', true)->get();

@@ -89,6 +89,22 @@ class BacentaInsightsTest extends TestCase
         $this->actingAs($b, 'bacenta')->getJson(route('member.search'))->assertUnauthorized();
     }
 
+    public function test_bacenta_shepherd_directory_never_exposes_other_groups(): void
+    {
+        $this->withoutVite();
+        $a = $this->group('Alpha');
+        $b = $this->group('Beta');
+        $own = Member::create(['first_name' => 'OwnShepherd', 'last_name' => 'Test', 'phone' => '111', 'bacenta_id' => $a->id, 'is_shepherd' => true]);
+        Member::create(['first_name' => 'OtherShepherd', 'last_name' => 'Test', 'phone' => '222', 'bacenta_id' => $b->id, 'is_shepherd' => true]);
+        Member::create(['first_name' => 'OrdinaryMember', 'last_name' => 'Test', 'phone' => '333', 'bacenta_id' => $a->id]);
+        $this->getJson(route('bacenta.shepherds'))->assertUnauthorized();
+        $this->actingAs($a, 'bacenta')->get(route('bacenta.shepherds', ['bacenta_id' => $b->id]))
+            ->assertOk()->assertSee('OwnShepherd')->assertDontSee('OtherShepherd')->assertDontSee('OrdinaryMember')
+            ->assertViewHas('members', fn ($members) => $members->total() === 1);
+        $own->update(['bacenta_id' => $b->id]);
+        $this->get(route('bacenta.shepherds'))->assertOk()->assertDontSee('OwnShepherd')->assertSee('No shepherds found.');
+    }
+
     public function test_other_bacenta_cannot_transfer_member(): void
     {
         $a = $this->group('Alpha');

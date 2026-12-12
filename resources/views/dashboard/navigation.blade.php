@@ -1,7 +1,7 @@
 <x-workspace-nav-link :route="$shellIsAdmin ? 'dashboard' : 'bacenta.dashboard'" icon="home" :active="request()->routeIs('dashboard', 'bacenta.dashboard')">Overview</x-workspace-nav-link>
 <x-workspace-nav-link :route="$shellIsAdmin ? 'member.index' : 'members.index'" icon="members" :active="request()->routeIs('member.*', 'members.*')">Members</x-workspace-nav-link>
+<x-workspace-nav-link :route="$shellIsAdmin ? 'shepherds.index' : 'bacenta.shepherds'" icon="heart" :active="request()->routeIs('shepherds.*', 'bacenta.shepherds')">Shepherds</x-workspace-nav-link>
 @if ($shellIsAdmin)
-    <x-workspace-nav-link route="shepherds.index" icon="heart" :active="request()->routeIs('shepherds.*')">Shepherds</x-workspace-nav-link>
     <x-workspace-nav-link route="bacenta.index" icon="groups" :active="request()->routeIs('bacenta.index', 'bacenta.member', 'bacenta.add', 'bacenta.overview', 'bacenta.compare', 'bacenta.leader')">Bacentas</x-workspace-nav-link>
 @endif
 <x-workspace-nav-link :route="$shellIsAdmin ? 'attendance.index' : 'membership.index'" icon="chart" :active="request()->routeIs('attendance.*', 'membership.*') && !request()->routeIs('attendance.busing*')">Attendance</x-workspace-nav-link>

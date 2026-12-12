@@ -44,7 +44,7 @@
 <section class="bo-panel shepherd-summary">
     <div><p class="db-eyebrow">PEOPLE CARING FOR PEOPLE</p><h2>{{ $isAdmin ? 'Church shepherds' : 'Shepherds in your Bacenta' }}</h2><p>Members recognised for their shepherding role.</p></div>
     <strong>{{ number_format($totalShepherds) }}</strong>
-    @if($isAdmin)<a class="db-button db-button-secondary" href="{{ route('shepherds.index') }}">View shepherds <x-dashboard-icon name="arrow"/></a>@endif
+    <a class="db-button db-button-secondary" href="{{ route($isAdmin ? 'shepherds.index' : 'bacenta.shepherds') }}">View shepherds <x-dashboard-icon name="arrow"/></a>
 </section>
 <div class="db-content-grid">
     <section class="db-panel db-chart-panel" aria-labelledby="attendance-heading">
