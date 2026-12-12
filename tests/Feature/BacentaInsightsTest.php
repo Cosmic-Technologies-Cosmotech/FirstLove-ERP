@@ -127,6 +127,20 @@ class BacentaInsightsTest extends TestCase
         $this->patch(route('members.shepherd', $own->id), ['is_shepherd' => 1])->assertNotFound();
     }
 
+    public function test_bacenta_overview_omits_church_reporting_widgets(): void
+    {
+        $this->withoutVite();
+        $group = $this->group('Alpha');
+        $this->actingAs($group, 'bacenta')->get(route('bacenta.dashboard'))
+            ->assertOk()->assertSee('New members this month')
+            ->assertDontSee('Your active Bacenta')->assertDontSee('Bacenta reports received')
+            ->assertDontSee('id="followup-heading"', false);
+        auth('bacenta')->logout();
+        $this->actingAs(User::factory()->create(), 'web')->get(route('dashboard'))
+            ->assertOk()->assertSee('Active Bacentas')->assertSee('Bacenta reports received')
+            ->assertSee('id="followup-heading"', false);
+    }
+
     public function test_other_bacenta_cannot_transfer_member(): void
     {
         $a = $this->group('Alpha');
