@@ -13,7 +13,7 @@ class MemberTransfers
 {
     public function transfer(Member $member, array $data, string $guard, ?int $actorId, bool $allowNoop = false): bool
     {
-        return DB::transaction(function () use ($member, $data, $guard, $actorId) {
+        return DB::transaction(function () use ($member, $data, $guard, $actorId, $allowNoop) {
             $locked = Member::whereKey($member->id)->lockForUpdate()->firstOrFail();
             $fromBacenta = (int) $locked->bacenta_id;
             if ($guard === 'bacenta' && (int) $actorId !== $fromBacenta) {
@@ -21,7 +21,7 @@ class MemberTransfers
             }
             $fromMinistry = $locked->ministry ? (int) $locked->ministry : null;
             $toBacenta = isset($data['bacenta_id']) ? (int) $data['bacenta_id'] : $fromBacenta;
-            $toMinistry = isset($data['ministry']) && $data['ministry'] !== '' ? (int) $data['ministry'] : null;
+            $toMinistry = array_key_exists('ministry', $data) ? ($data['ministry'] ? (int) $data['ministry'] : null) : $fromMinistry;
             if ($toBacenta === $fromBacenta && $toMinistry === $fromMinistry) {
                 if ($allowNoop) return false;
                 throw ValidationException::withMessages(['transfer' => 'Choose a different Bacenta or Sonta to record a transfer.']);
@@ -38,7 +38,7 @@ class MemberTransfers
             if ($toBacenta !== $fromBacenta) {
                 $source = Bacenta::whereKey($fromBacenta)->lockForUpdate()->first();
                 if ((int) $source?->bacenta_leader_id === (int) $locked->id) {
-                    $source->update(['bacenta_leader_id' => null]);
+                    $source->forceFill(['bacenta_leader_id' => null])->save();
                 }
             }
             $locked->forceFill(['bacenta_id' => $toBacenta, 'ministry' => $toMinistry])->save();

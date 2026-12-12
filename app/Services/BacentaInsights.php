@@ -32,12 +32,15 @@ class BacentaInsights
             ->groupBy(fn ($report) => $report->service_id.'|'.$report->service_date)->map(fn ($reports) => $reports->sortByDesc('id')->first())->sortByDesc('service_date')->values();
         $lastMonthStart = $today->copy()->subMonthNoOverflow()->startOfMonth();
         $lastMonthEnd = $today->copy()->subMonthNoOverflow()->endOfMonth();
-        $busingDate = $latestSunday?->toDateString() ?? $today->copy()->startOfWeek(Carbon::SUNDAY)->toDateString();
-        $busingRows = BusingAttendance::where('bacenta_id', $bacenta->id)->whereDate('service_date', $busingDate)->get();
+        $busingDate = ($latestSunday ? Carbon::parse($latestSunday)->toDateString() : null) ?? $today->copy()->startOfWeek(Carbon::SUNDAY)->toDateString();
+        $busingRows = $sundayService && $latestSunday ? BusingAttendance::where('bacenta_id', $bacenta->id)->where('service_id', $sundayService->id)->whereDate('service_date', $busingDate)->orderByDesc('id')->limit(1)->get() : collect();
         $sontaBreakdown = (clone $memberQuery)->selectRaw('ministry, COUNT(*) as total')->groupBy('ministry')->with('fellowship')->get();
-        $recentMembers = (clone $memberQuery)->with('fellowship')->orderByDesc('created_at')->orderByDesc('id')->limit(6)->get();
-        $history = MembershipAttendance::with('service')->where('bacenta_id', $bacenta->id)->whereDate('service_date', '<=', $today)
-            ->orderByDesc('service_date')->orderByDesc('id')->limit(8)->get()->reverse()->values();
+        $recentMembers = (clone $memberQuery)->with(['fellowship', 'bacenta'])->orderByDesc('created_at')->orderByDesc('id')->limit(6)->get();
+        $history = $sundayService ? MembershipAttendance::where('bacenta_id', $bacenta->id)
+            ->where('service_id', $sundayService->id)->whereDate('service_date', '<=', $today)
+            ->whereIn('id', MembershipAttendance::selectRaw('MAX(id)')->where('bacenta_id', $bacenta->id)
+                ->where('service_id', $sundayService->id)->groupBy('service_date'))
+            ->orderByDesc('service_date')->limit(8)->get()->reverse()->values() : collect();
         $lastMonthSunday = $sundayService ? MembershipAttendance::where('bacenta_id', $bacenta->id)->where('service_id', $sundayService->id)
             ->whereBetween('service_date', [$lastMonthStart->toDateString(), $lastMonthEnd->toDateString()])->get()
             ->groupBy('service_date')->map(fn ($reports) => $reports->sortByDesc('id')->first())->values() : collect();
