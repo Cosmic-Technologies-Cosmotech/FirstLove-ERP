@@ -5,5 +5,5 @@
 <dialog id="page-guide" class="fl-guide-dialog" data-guide-dialog aria-labelledby="page-guide-title">
     <header class="fl-guide-header"><div><span>FIRST LOVE · A LITTLE GUIDANCE</span><h2 id="page-guide-title">Your page companion.</h2></div><button type="button" data-guide-close aria-label="Close page guide" autofocus>×</button></header>
     <div class="fl-guide-content">{!! $pageGuide['html'] !!}</div>
-    <footer class="fl-guide-footer">SSMG · Shabby shepherding must go.</footer>
+    <footer class="fl-guide-footer">SSMG · SSSHABBIE SHEPHERDING MUUSSSTTT GO.</footer>
 </dialog>

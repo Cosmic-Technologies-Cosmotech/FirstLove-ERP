@@ -2,7 +2,7 @@
 
 ## About this page
 
-This is your First Love church workspace.
+This is your First Love church workspace. Our SSMG slogan is **SSSHABBIE SHEPHERDING MUUSSSTTT GO**.
 
 ## What you can do and how
 
