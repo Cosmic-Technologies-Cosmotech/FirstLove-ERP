@@ -36,6 +36,7 @@ return [
     */
 
     'guards' => [
+        'sonta' => ['driver' => 'session', 'provider' => 'sontas'],
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -64,6 +65,7 @@ return [
     */
 
     'providers' => [
+        'sontas' => ['driver' => 'eloquent', 'model' => App\Models\Ministry::class],
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', App\Models\User::class),

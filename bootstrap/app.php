@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->redirectGuestsTo(fn ($request) => $request->is('sonta/*') ? route('sonta.login') : ($request->is('bacenta/*') ? route('bacenta.login') : route('login')));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

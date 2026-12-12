@@ -12,11 +12,12 @@ class MinistryController extends Controller
 {
     public function index(Request $request)
     {
-        $ministries = Ministry::withCount('members')->orderBy('name')->paginate(12)->withQueryString();
+        $ministries = Ministry::with('leader')->withCount('members')->orderBy('name')->paginate(12)->withQueryString();
         $editing = $request->filled('edit') ? Ministry::findOrFail($request->integer('edit')) : null;
+        $selectedLeader = $editing?->members()->find(old('leader_id', $editing?->leader_id));
         $activeCount = Ministry::where('status', true)->count();
 
-        return view('admin.ministry.index', compact('ministries', 'editing', 'activeCount'));
+        return view('admin.ministry.index', compact('ministries', 'editing', 'activeCount', 'selectedLeader'));
     }
 
     public function members($id)
@@ -36,7 +37,18 @@ class MinistryController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'boolean'],
         ]);
-        $ministry->fill($data)->save();
+        $account = $request->validate([
+            'leader_id' => ['nullable', 'integer', Rule::exists('members', 'id')->where('ministry', $ministry->id ?? 0)],
+            'username' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('ministries', 'username')->ignore($ministry->id)],
+            'password' => [($request->filled('username') && !$ministry->password) ? 'required' : 'nullable', 'string', 'min:8', 'confirmed'],
+        ]);
+        if ($request->filled('password') && !$request->filled('username')) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['username' => 'Set a username when creating a password.']);
+        }
+        $ministry->fill($data);
+        $ministry->forceFill(['leader_id' => $account['leader_id'] ?? null, 'username' => $account['username'] ?? null]);
+        if (!empty($account['password'])) $ministry->password = \Illuminate\Support\Facades\Hash::make($account['password']);
+        $ministry->save();
 
         return to_route('ministry.index')->with('success', 'Sonta saved successfully.');
     }

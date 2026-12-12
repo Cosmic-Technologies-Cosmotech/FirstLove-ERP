@@ -54,6 +54,14 @@
                         <p id="bacenta-login-description">Lead your community.<br>Connect members and attendance.</p>
                         <span class="welcome-card-action">Enter Bacenta portal <span aria-hidden="true">↗</span></span>
                     </a>
+                    <a class="welcome-login-card welcome-login-sonta" href="{{ route('sonta.login') }}" aria-labelledby="sonta-login-title" aria-describedby="sonta-login-description">
+                        <span class="welcome-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="7.5" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4.7a3 3 0 0 1 0 5.6M18 12.5a5 5 0 0 1 3 4.6V20"/></svg>
+                        </span>
+                        <h3 id="sonta-login-title">Sonta Login</h3>
+                        <p id="sonta-login-description">Lead your community.<br>Know your team and record ministry.</p>
+                        <span class="welcome-card-action">Enter Sonta portal <span aria-hidden="true">↗</span></span>
+                    </a>
                 </div>
 
                 <p class="welcome-help">Need help signing in? Please contact your church administrator.</p>

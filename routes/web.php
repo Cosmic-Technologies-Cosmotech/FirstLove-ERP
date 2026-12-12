@@ -98,4 +98,15 @@ Route::prefix('bacenta')->group(function () {
     });
 });
 
+Route::prefix('sonta')->name('sonta.')->group(function () {
+    Route::get('login', [\App\Http\Controllers\Sonta\AuthController::class, 'show'])->name('login');
+    Route::post('login', [\App\Http\Controllers\Sonta\AuthController::class, 'login'])->middleware('throttle:6,1');
+    Route::middleware(['auth:sonta', \App\Http\Middleware\ActiveSonta::class])->group(function () {
+        Route::get('overview', [\App\Http\Controllers\Sonta\PortalController::class, 'overview'])->name('overview');
+        Route::get('ministry-register', [\App\Http\Controllers\Sonta\PortalController::class, 'register'])->name('register');
+        Route::post('ministry-register', [\App\Http\Controllers\Sonta\PortalController::class, 'save'])->name('register.save');
+    });
+    Route::post('logout', [\App\Http\Controllers\Sonta\AuthController::class, 'logout'])->middleware('auth:sonta')->name('logout');
+});
+
 require __DIR__.'/auth.php';

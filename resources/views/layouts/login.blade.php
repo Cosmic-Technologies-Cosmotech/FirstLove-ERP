@@ -33,6 +33,7 @@
             <nav class="login-portals" aria-label="Choose your login portal">
                 <a href="{{ route('login') }}" class="@yield('admin-tab-class')" aria-current="@yield('admin-current', 'false')">Admin</a>
                 <a href="{{ route('bacenta.login') }}" class="@yield('bacenta-tab-class')" aria-current="@yield('bacenta-current', 'false')">Bacenta</a>
+                <a href="{{ route('sonta.login') }}" class="@yield('sonta-tab-class')" aria-current="@yield('sonta-current', 'false')">Sonta</a>
             </nav>
 
             <div class="login-heading">

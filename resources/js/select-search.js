@@ -1,4 +1,4 @@
-const names = ['bacenta_leader_id', 'member_id', 'service_id', 'ministry', 'bacenta_id', 'bacenta_a', 'bacenta_b'];
+const names = ['leader_id', 'bacenta_leader_id', 'member_id', 'service_id', 'ministry', 'bacenta_id', 'bacenta_a', 'bacenta_b'];
 document.querySelectorAll('select').forEach((select, index) => {
     if (!names.includes(select.name) || select.multiple || select.disabled) return;
     const remote = select.dataset.memberSearch;

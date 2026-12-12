@@ -1,7 +1,8 @@
 @php
-    $shellIsAdmin = Auth::guard('web')->check() && !request()->is('bacenta/*');
-    $shellUser = Auth::guard($shellIsAdmin ? 'web' : 'bacenta')->user();
-    $shellViewer = $shellIsAdmin ? ($shellUser?->name ?? 'Administrator') : ($shellUser?->bacenta_name ?? 'Bacenta');
+    $shellIsSonta = request()->is('sonta/*');
+    $shellIsAdmin = Auth::guard('web')->check() && !request()->is('bacenta/*') && !$shellIsSonta;
+    $shellUser = Auth::guard($shellIsSonta ? 'sonta' : ($shellIsAdmin ? 'web' : 'bacenta'))->user();
+    $shellViewer = $shellIsSonta ? ($shellUser?->name ?? 'Sonta') : ($shellIsAdmin ? ($shellUser?->name ?? 'Administrator') : ($shellUser?->bacenta_name ?? 'Bacenta'));
     $shellTitle = trim($__env->yieldContent('title')) ?: ($pageTitle ?? (request()->routeIs('profile.*') ? 'My profile' : 'Overview'));
 @endphp
 <!DOCTYPE html>
@@ -24,7 +25,7 @@
     <a class="db-skip" href="#dashboard-main">Skip to page content</a>
     <aside class="db-sidebar">
         <a class="db-brand" href="{{ route('welcome') }}"><img src="{{ asset('images/login_logo.png') }}" alt="" width="42" height="42"><span>First Love<small>ARUSHA</small></span></a>
-        <p class="db-nav-caption">{{ $shellIsAdmin ? 'CHURCH MANAGEMENT' : 'YOUR BACENTA' }}</p>
+        <p class="db-nav-caption">{{ $shellIsSonta ? 'YOUR SONTA' : ($shellIsAdmin ? 'CHURCH MANAGEMENT' : 'YOUR BACENTA') }}</p>
         <nav aria-label="Main navigation">@include('dashboard.navigation')</nav>
         <div class="db-sidebar-message"><x-dashboard-icon name="heart"/><p>One family.<br>One purpose.</p><span>Every person matters.</span></div>
         <p class="db-sidebar-footer">First Love Arusha &copy; {{ now()->year }}</p>
@@ -36,7 +37,7 @@
                 <nav aria-label="Mobile navigation">@include('dashboard.navigation')</nav>
             </details>
             <div class="db-breadcrumb"><span>First Love Arusha</span><span aria-hidden="true">/</span><strong>{{ $shellTitle }}</strong></div>
-            <div class="db-account"><span class="db-avatar">{{ mb_strtoupper(mb_substr($shellViewer, 0, 1)) }}</span><div><strong>{{ $shellViewer }}</strong><span>{{ $shellIsAdmin ? 'Administrator' : 'Bacenta account' }}</span></div></div>
+            <div class="db-account"><span class="db-avatar">{{ mb_strtoupper(mb_substr($shellViewer, 0, 1)) }}</span><div><strong>{{ $shellViewer }}</strong><span>{{ $shellIsSonta ? 'Sonta account' : ($shellIsAdmin ? 'Administrator' : 'Bacenta account') }}</span></div></div>
         </header>
         <main id="dashboard-main" class="db-main @hasSection('modern') @else legacy-content @endif" tabindex="-1">
             @if (session('success'))

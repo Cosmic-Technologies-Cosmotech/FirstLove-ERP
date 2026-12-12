@@ -1,3 +1,8 @@
+@if($shellIsSonta)
+<x-workspace-nav-link route="sonta.overview" icon="home" :active="request()->routeIs('sonta.overview')">Overview & members</x-workspace-nav-link>
+<x-workspace-nav-link route="sonta.register" icon="heart" :active="request()->routeIs('sonta.register*')">Ministry register</x-workspace-nav-link>
+<form class="db-signout" method="POST" action="{{ route('sonta.logout') }}">@csrf<button class="db-nav-link" type="submit"><x-dashboard-icon name="logout"/>Sign out</button></form>
+@else
 <x-workspace-nav-link :route="$shellIsAdmin ? 'dashboard' : 'bacenta.dashboard'" icon="home" :active="request()->routeIs('dashboard', 'bacenta.dashboard')">Overview</x-workspace-nav-link>
 <x-workspace-nav-link :route="$shellIsAdmin ? 'member.index' : 'members.index'" icon="members" :active="request()->routeIs('member.*', 'members.*')">Members</x-workspace-nav-link>
 <x-workspace-nav-link :route="$shellIsAdmin ? 'shepherds.index' : 'bacenta.shepherds'" icon="heart" :active="request()->routeIs('shepherds.*', 'bacenta.shepherds')">Shepherds</x-workspace-nav-link>
@@ -15,3 +20,5 @@
     @csrf
     <button class="db-nav-link" type="submit"><x-dashboard-icon name="logout"/> Sign out</button>
 </form>
+
+@endif

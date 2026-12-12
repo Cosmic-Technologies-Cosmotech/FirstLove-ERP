@@ -41,6 +41,9 @@ class MemberTransfers
                     $source->forceFill(['bacenta_leader_id' => null])->save();
                 }
             }
+            if ($toMinistry !== $fromMinistry && $fromMinistry) {
+                Ministry::whereKey($fromMinistry)->where('leader_id', $locked->id)->update(['leader_id' => null]);
+            }
             $locked->forceFill(['bacenta_id' => $toBacenta, 'ministry' => $toMinistry])->save();
             MemberTransfer::create([
                 'member_id' => $locked->id,

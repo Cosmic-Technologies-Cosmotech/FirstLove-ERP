@@ -21,7 +21,8 @@ class BacentaAuthController extends Controller
         ]);
         if (Auth::guard('bacenta')->attempt($credentials)) {
             // A browser must not retain administrator access after switching accounts.
-            Auth::guard('web')->logout();
+            Auth::guard('sonta')->logout();
+        Auth::guard('web')->logout();
             $request->session()->forget(['url.intended', 'auth.password_confirmed_at']);
             $request->session()->regenerate();
 
@@ -34,6 +35,7 @@ class BacentaAuthController extends Controller
     public function logout(Request $request)
     {
         Auth::guard('bacenta')->logout();
+        Auth::guard('sonta')->logout();
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

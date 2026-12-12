@@ -38,8 +38,8 @@ class MemberController extends Controller
 
     public function search(Request $request, \App\Services\MemberSearch $search)
     {
-        $data = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'bacenta_id' => ['nullable', 'integer', 'exists:bacentas,id']]);
-        return response()->json($search->search($data['q'] ?? '', isset($data['bacenta_id']) ? (int) $data['bacenta_id'] : null));
+        $data = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'ministry_id' => ['nullable', 'integer', 'exists:ministries,id'], 'bacenta_id' => ['nullable', 'integer', 'exists:bacentas,id']]);
+        return response()->json($search->search($data['q'] ?? '', isset($data['bacenta_id']) ? (int) $data['bacenta_id'] : null, isset($data['ministry_id']) ? (int) $data['ministry_id'] : null));
     }
 
     public function index()

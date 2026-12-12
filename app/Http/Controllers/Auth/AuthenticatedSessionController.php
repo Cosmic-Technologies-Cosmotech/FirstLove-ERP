@@ -25,6 +25,8 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+        if (Auth::guard('sonta')->check()) $request->session()->forget('url.intended');
+        Auth::guard('sonta')->logout();
 
         if (Auth::guard('bacenta')->check()) {
             $request->session()->forget('url.intended');
@@ -41,6 +43,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        Auth::guard('sonta')->logout();
         Auth::guard('web')->logout();
         Auth::guard('bacenta')->logout();
 
