@@ -2,8 +2,8 @@
 
 @section('title', 'Admin Login | First Love Arusha')
 @section('description', 'Sign in to the First Love Arusha admin portal.')
-@section('login-image', asset('images/church1.jpg'))
-@section('login-image-alt', 'The First Love congregation gathered for a church service')
+@section('login-image', asset('images/church5.jpg'))
+@section('login-image-alt', 'A speaker ministering among the congregation at First Love')
 @section('login-photo-label', 'Caring for our church')
 @section('login-story-kicker', 'SERVE WITH PURPOSE')
 @section('login-story-title')

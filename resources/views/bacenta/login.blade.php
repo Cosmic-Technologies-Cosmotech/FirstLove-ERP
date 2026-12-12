@@ -2,9 +2,9 @@
 
 @section('title', 'Bacenta Login | First Love Arusha')
 @section('description', 'Sign in to your First Love Arusha Bacenta portal.')
-@section('login-image', asset('images/church12.jpg'))
-@section('login-image-height', '1774')
-@section('login-image-alt', 'A member of the congregation worshipping with a raised hand')
+@section('login-image', asset('images/church7.jpg'))
+@section('login-image-height', '1310')
+@section('login-image-alt', 'A smiling speaker surrounded by members of the First Love church family')
 @section('login-photo-label', 'Growing together in faith')
 @section('login-story-kicker', 'LEAD WITH LOVE')
 @section('login-story-title')

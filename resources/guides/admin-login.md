@@ -4,6 +4,8 @@
 
 Sign in to the church administration workspace.
 
+This portal features a speaker ministering among the congregation.
+
 ## What you can do and how
 
 1. Select the **Admin** tab.

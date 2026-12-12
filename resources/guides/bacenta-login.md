@@ -4,6 +4,8 @@
 
 Access the workspace for your Bacenta.
 
+This portal features a smiling speaker surrounded by the church family.
+
 ## What you can do and how
 
 1. Select the **Bacenta** tab.
