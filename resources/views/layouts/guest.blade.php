@@ -27,6 +27,7 @@
         {{ $slot }}
     </div>
 
+@include('components.page-guide')
 @include('components.page-loader')
 </body>
 </html>

@@ -6,3 +6,5 @@ Alpine.start();
 
 import './select-search';
 import './page-loader';
+
+import './page-guide';

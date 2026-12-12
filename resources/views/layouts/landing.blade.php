@@ -17,6 +17,7 @@
 
     <footer class="ssmg-public-note">SSMG · Shabby shepherding must go. Every person known, every story shepherded.</footer>
 
+@include('components.page-guide')
 @include('components.page-loader')
 </body>
 </html>
