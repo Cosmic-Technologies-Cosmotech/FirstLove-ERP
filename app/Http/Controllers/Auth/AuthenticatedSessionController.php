@@ -26,6 +26,11 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        if (Auth::guard('bacenta')->check()) {
+            $request->session()->forget('url.intended');
+        }
+        Auth::guard('bacenta')->logout();
+        $request->session()->forget('auth.password_confirmed_at');
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));
@@ -37,6 +42,7 @@ class AuthenticatedSessionController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();
+        Auth::guard('bacenta')->logout();
 
         $request->session()->invalidate();
 

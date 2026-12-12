@@ -15,23 +15,29 @@ class BacentaAuthController extends Controller
 
     public function login(Request $request)
     {
-        
         $credentials = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
         ]);
-        // dd($credentials);
-
         if (Auth::guard('bacenta')->attempt($credentials)) {
-            return redirect()->route('dashboard');
+            // A browser must not retain administrator access after switching accounts.
+            Auth::guard('web')->logout();
+            $request->session()->forget(['url.intended', 'auth.password_confirmed_at']);
+            $request->session()->regenerate();
+
+            return redirect()->route('bacenta.dashboard');
         }
 
         return back()->withErrors(['username' => 'Invalid credentials']);
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::guard('bacenta')->logout();
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return redirect()->route('welcome');
     }
 }

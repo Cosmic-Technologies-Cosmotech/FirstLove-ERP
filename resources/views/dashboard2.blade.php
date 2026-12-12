@@ -46,7 +46,7 @@
         <div class="db-panel-heading">
             <div><p class="db-eyebrow">GROWING TOGETHER</p><h2 id="attendance-heading">Attendance overview</h2></div>
             @if ($services->isNotEmpty())
-                <form class="db-service-filter" action="{{ route('dashboard') }}" method="GET">
+                <form class="db-service-filter" action="{{ route($isAdmin ? 'dashboard' : 'bacenta.dashboard') }}" method="GET">
                     <label class="db-sr-only" for="dashboard-service">Service for attendance statistics</label>
                     <select id="dashboard-service" name="service_id">
                         @foreach ($services as $service)
