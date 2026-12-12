@@ -3,7 +3,8 @@
     $initials = mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1));
     $profileRoute = $memberProfileIsAdmin ? 'member.details' : 'members.detail';
     $attendanceRoute = $memberProfileIsAdmin ? 'member.attendance' : 'members.attendance';
-    $hasReports = $attendanceSummary['totalServices'] > 0;
+    $hasReports = $attendanceSummary['reportedServices'] > 0;
+    $hasConfirmedReports = $attendanceSummary['totalServices'] > 0;
     $phoneLink = preg_replace('/[^0-9+]/', '', $member->phone ?? '');
     $whatsappLink = preg_replace('/[^0-9]/', '', $member->whatsapp ?? '');
     $formatDate = fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('d M Y') : 'Not recorded';
@@ -26,7 +27,7 @@
 </section>
 
 <div class="mp-stats">
-    <div><span class="mp-stat-icon"><x-dashboard-icon name="chart"/></span><div><p>Attendance this month</p><strong>{{ $hasReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><small>{{ $hasReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services' : 'No reports yet this month' }}</small></div></div>
+    <div><span class="mp-stat-icon"><x-dashboard-icon name="chart"/></span><div><p>Attendance this month</p><strong>{{ $hasConfirmedReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><small>{{ $hasConfirmedReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services' : ($hasReports ? 'Awaiting member details' : 'No reports yet this month') }}</small></div></div>
     <div><span class="mp-stat-icon mp-stat-sand"><x-dashboard-icon name="calendar"/></span><div><p>Date joined</p><strong class="mp-stat-date">{{ $formatDate($member->joined_at) }}</strong><small>Part of our church family</small></div></div>
     <div><span class="mp-stat-icon"><x-dashboard-icon name="heart"/></span><div><p>Last visit</p><strong class="mp-stat-date">{{ $formatDate($member->last_visited_at) }}</strong><small>As recorded on their profile</small></div></div>
 </div>
@@ -57,19 +58,19 @@
     <aside class="mp-attendance" aria-labelledby="member-attendance-heading">
         <div class="mp-attendance-title"><p class="db-eyebrow">SHOWING UP. GROWING TOGETHER.</p><span>{{ now()->format('F Y') }}</span></div>
         <h2 id="member-attendance-heading">Every gathering matters.</h2>
-        <div class="mp-attendance-ring" style="--attendance: {{ $attendanceSummary['percentage'] }}%"><div><strong>{{ $hasReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><span>{{ $hasReports ? 'attendance' : 'awaiting reports' }}</span></div></div>
-        <div class="mp-attendance-level"><span>{{ $hasReports ? $attendanceSummary['level'] : 'A fresh chapter.' }}</span><p>{{ $hasReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services attended this month.' : 'Attendance will appear when this Bacenta submits a report.' }}</p></div>
+        <div class="mp-attendance-ring" style="--attendance: {{ $attendanceSummary['percentage'] }}%"><div><strong>{{ $hasConfirmedReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><span>{{ $hasConfirmedReports ? 'attendance' : ($hasReports ? 'unconfirmed' : 'awaiting reports') }}</span></div></div>
+        <div class="mp-attendance-level"><span>{{ $hasReports ? $attendanceSummary['level'] : 'A fresh chapter.' }}</span><p>{{ $hasConfirmedReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services attended this month.' : ($hasReports ? 'Reports exist, but member attendance cannot yet be confirmed.' : 'Attendance will appear when this Bacenta submits a report.') }}</p></div>
         @if($hasReports)
             <div class="mp-recent-heading"><h3>Recent services</h3><span>This month</span></div>
             <ul class="mp-recent-services">
                 @foreach($attendanceSummary['recentAttendance'] as $report)
-                    @php($wasPresent = in_array((int) $member->id, $report->presentMemberIds(), true))
-                    <li><span class="mp-report-dot {{ $wasPresent ? 'is-present' : '' }}"></span><div><strong>{{ $report->service?->name ?? 'Service' }}</strong><span>{{ $formatDate($report->service_date) }}</span></div><small>{{ $wasPresent ? 'Present' : 'Absent' }}</small></li>
+                    @php($wasPresent = $report['status'] === 'present')
+                    <li><span class="mp-report-dot {{ $wasPresent ? 'is-present' : '' }}"></span><div><strong>{{ $report['service_name'] }}</strong><span>{{ $formatDate($report['date']) }}</span></div><small>{{ $report['status_label'] }}</small></li>
                 @endforeach
             </ul>
         @endif
         <a class="db-button mp-attendance-link" href="{{ route($attendanceRoute, $member->id) }}">Full attendance log <x-dashboard-icon name="arrow"/></a>
-        <p class="mp-attendance-note">Based on submitted Bacenta reports. Unreported services are excluded.</p>
+        <p class="mp-attendance-note">Based on submitted Bacenta reports. Unreported services and unconfirmed attendance are excluded from the percentage.</p>
     </aside>
 </div>
 

@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Carbon\Carbon;
 use App\Services\MemberPhoto;
+use App\Services\MemberAttendanceHistory;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\Bacenta;
 use App\Models\Ministry;
 use Illuminate\Http\Request;
-use App\Models\MembershipAttendance;
 
 class MemberController extends Controller
 {
@@ -89,7 +88,7 @@ class MemberController extends Controller
         $member = Member::with(['bacenta', 'fellowship'])->findOrFail($id);
         $bacentas = Bacenta::orderBy('bacenta_name')->get();
         $ministries = Ministry::orderBy('name')->get();
-        $attendanceSummary = $this->attendanceSummary($member);
+        $attendanceSummary = app(MemberAttendanceHistory::class)->monthSummary($member);
 
         return view('admin.member.details', compact('member', 'bacentas', 'ministries', 'attendanceSummary'));
     }
@@ -146,52 +145,11 @@ class MemberController extends Controller
         return to_route('member.details', $member->id)->with('success', 'Member photo updated successfully.');
     }
 
-    public function attendanceLog($id)
+    public function attendanceLog(Request $request, $id, MemberAttendanceHistory $history)
     {
         $member = Member::with(['bacenta', 'fellowship'])->findOrFail($id);
-        $attendances = MembershipAttendance::with(['service', 'bacenta'])
-            ->orderBy('service_date', 'desc')
-            ->get()
-            ->filter(fn ($attendance) => in_array((int) $member->id, $attendance->presentMemberIds(), true));
-        $attendanceSummary = $this->attendanceSummary($member);
 
-        return view('admin.member.attendance_log', compact('member', 'attendances', 'attendanceSummary'));
-    }
-
-    private function attendanceSummary(Member $member): array
-    {
-        $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
-        $today = Carbon::today()->toDateString();
-        $attendances = MembershipAttendance::with('service')->where('bacenta_id', $member->bacenta_id)
-            ->whereBetween('service_date', [$startOfMonth, $today])
-            ->get();
-
-        $totalServices = $attendances->count();
-        $attendedServices = $attendances
-            ->filter(fn ($attendance) => in_array((int) $member->id, $attendance->presentMemberIds(), true))
-            ->count();
-        $percentage = $totalServices > 0 ? round(($attendedServices / $totalServices) * 100) : 0;
-
-        if ($percentage >= 80) {
-            $level = 'Sheep Stage';
-            $description = 'Very committed';
-            $barClass = 'bg-emerald-500';
-            $badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        } elseif ($percentage >= 50) {
-            $level = 'Goat Stage';
-            $description = 'Moderately committed';
-            $barClass = 'bg-amber-500';
-            $badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
-        } else {
-            $level = 'Deer Stage';
-            $description = 'Not Committed';
-            $barClass = 'bg-red-500';
-            $badgeClass = 'bg-red-50 text-red-700 border-red-200';
-        }
-
-        $recentAttendance = $attendances->sortByDesc('service_date')->take(4)->values();
-
-        return compact('totalServices', 'attendedServices', 'percentage', 'level', 'description', 'barClass', 'badgeClass', 'recentAttendance');
+        return view('admin.member.attendance_log', ['member' => $member] + $history->page($member, $request, true));
     }
 
     /**
