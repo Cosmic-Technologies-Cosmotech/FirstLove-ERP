@@ -31,6 +31,10 @@ Route::prefix('admin')->group(function () {
         Route::post('/add-bacenta', [BacentaController::class, 'addEdit'])->name('bacenta.add');
         Route::get('/bacenta-members/{id}', [BacentaController::class, 'eachBacentaMember'])->name('bacenta.member');
 
+        Route::patch('/bacentas/{id}/leader', [BacentaController::class, 'assignLeader'])->name('bacenta.leader');
+        Route::get('/shepherds', [MemberController::class, 'shepherds'])->name('shepherds.index');
+        Route::patch('/members/{id}/shepherd', [MemberController::class, 'shepherd'])->name('member.shepherd');
+
         // MEMBER CONTROLLER ROUTES
         Route::get('/members', [MemberController::class, 'index'])->name('member.index');
         Route::post('/member-store', [MemberController::class, 'store'])->name('member.store');

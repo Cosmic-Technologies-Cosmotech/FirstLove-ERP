@@ -67,6 +67,7 @@ class DashboardOverview
             'today' => $today,
             'services' => $services,
             'selectedService' => $selectedService,
+            'totalShepherds' => (clone $members)->where('is_shepherd', true)->count(),
             'totalMembers' => (clone $members)->count(),
             'newThisMonth' => (clone $members)->whereBetween('created_at', [$today->copy()->startOfMonth(), $today->copy()->endOfDay()])->count(),
             'totalGroups' => (clone $groups)->count(),

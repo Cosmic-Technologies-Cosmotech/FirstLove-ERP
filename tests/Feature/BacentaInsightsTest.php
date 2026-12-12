@@ -50,6 +50,27 @@ class BacentaInsightsTest extends TestCase
         $this->assertDatabaseHas('member_transfer_history', ['member_id' => $member->id, 'from_bacenta_id' => $a->id, 'to_bacenta_id' => $b->id]);
     }
 
+    public function test_admin_can_assign_leader_and_manage_shepherds(): void
+    {
+        $this->withoutVite();
+        $a = $this->group('Alpha');
+        $b = $this->group('Beta');
+        $member = Member::create(['first_name' => 'Jane', 'last_name' => 'Test', 'phone' => '123456', 'bacenta_id' => $a->id]);
+        $this->actingAs(User::factory()->create());
+        $this->patch(route('bacenta.leader', $a->id), ['bacenta_leader_id' => $member->id])->assertRedirect();
+        $this->assertEquals($member->id, $a->fresh()->bacenta_leader_id);
+        $this->patch(route('bacenta.leader', $b->id), ['bacenta_leader_id' => $member->id])->assertSessionHasErrors('bacenta_leader_id');
+        $this->patch(route('member.shepherd', $member->id), ['is_shepherd' => 1])->assertRedirect();
+        $this->assertTrue($member->fresh()->is_shepherd);
+        $this->get(route('shepherds.index'))->assertOk()->assertSee('Jane');
+        $this->get(route('shepherds.index', ['bacenta_id' => $b->id]))->assertOk()->assertDontSee('Jane');
+        $this->assertSame(1, app(\App\Services\BacentaInsights::class)->build($a)['totalShepherds']);
+        $this->assertSame(0, app(\App\Services\BacentaInsights::class)->build($b)['totalShepherds']);
+        $this->assertSame(1, app(\App\Services\DashboardOverview::class)->build(null, null)['totalShepherds']);
+        $this->patch(route('member.shepherd', $member->id), ['is_shepherd' => 0])->assertRedirect();
+        $this->assertFalse($member->fresh()->is_shepherd);
+    }
+
     public function test_other_bacenta_cannot_transfer_member(): void
     {
         $a = $this->group('Alpha');

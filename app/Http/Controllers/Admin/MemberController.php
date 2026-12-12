@@ -18,6 +18,24 @@ class MemberController extends Controller
     /**
      * Display a listing of the resource.
      */
+    public function shepherds(Request $request)
+    {
+        $data = $request->validate(['bacenta_id' => ['nullable', 'integer', 'exists:bacentas,id']]);
+        $members = Member::with(['bacenta', 'fellowship'])->where('is_shepherd', true)
+            ->when($data['bacenta_id'] ?? null, fn ($query, $id) => $query->where('bacenta_id', $id))
+            ->orderBy('first_name')->paginate(20)->withQueryString();
+        $bacentas = Bacenta::orderBy('bacenta_name')->get();
+        $totalShepherds = Member::where('is_shepherd', true)->count();
+        return view('admin.member.shepherds', compact('members', 'bacentas', 'totalShepherds'));
+    }
+
+    public function shepherd(Request $request, $id)
+    {
+        $data = $request->validate(['is_shepherd' => ['required', 'boolean']]);
+        Member::findOrFail($id)->update($data);
+        return to_route('member.details', $id)->with('success', 'Shepherd status updated.');
+    }
+
     public function index()
     {
         $members = Member::with(['bacenta', 'fellowship'])->orderBy('first_name')->paginate(20);

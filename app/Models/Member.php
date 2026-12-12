@@ -12,6 +12,7 @@ class Member extends Model
     use HasFactory;
     
     protected $fillable = [
+        'is_shepherd',
         'first_name',
         'middle_name',
         'last_name',
@@ -29,6 +30,8 @@ class Member extends Model
         'baptized',
         'nbs_certified',
     ];
+
+    protected $casts = ['is_shepherd' => 'boolean'];
 
     public function bacenta(): BelongsTo
     {

@@ -35,7 +35,15 @@ class BacentaController extends Controller
     public function overview($id, BacentaInsights $insights)
     {
         $bacenta = Bacenta::with('leader')->withCount('members')->findOrFail($id);
-        return view('admin.bacenta.overview', ['bacenta' => $bacenta] + $insights->build($bacenta));
+        return view('admin.bacenta.overview', ['bacenta' => $bacenta, 'leaderCandidates' => $bacenta->members()->orderBy('first_name')->get()] + $insights->build($bacenta));
+    }
+
+    public function assignLeader(Request $request, $id)
+    {
+        $bacenta = Bacenta::findOrFail($id);
+        $data = $request->validate(['bacenta_leader_id' => ['nullable', 'integer', Rule::exists('members', 'id')->where('bacenta_id', $bacenta->id)]]);
+        $bacenta->forceFill(['bacenta_leader_id' => $data['bacenta_leader_id'] ?? null])->save();
+        return to_route('bacenta.overview', $id)->with('success', 'Bacenta leader updated.');
     }
 
     public function compare(Request $request, BacentaInsights $insights)

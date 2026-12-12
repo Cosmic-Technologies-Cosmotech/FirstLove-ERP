@@ -18,6 +18,7 @@ class BacentaInsights
         $sundayService = Service::where('sunday_service', true)->orderBy('name')->first();
         $weeklyServices = Service::where('bacenta_level', true)->orderBy('name')->get();
         $memberQuery = Member::where('bacenta_id', $bacenta->id);
+        $totalShepherds = (clone $memberQuery)->where('is_shepherd', true)->count();
         $totalMembers = (clone $memberQuery)->count();
         $newThisMonth = (clone $memberQuery)->whereBetween('created_at', [$today->copy()->startOfMonth(), $today->copy()->endOfDay()])->count();
         $newThisWeek = (clone $memberQuery)->whereBetween('created_at', [$today->copy()->startOfWeek(Carbon::SUNDAY), $today->copy()->endOfDay()])->count();
@@ -61,7 +62,7 @@ class BacentaInsights
 
         $comparisonId = Bacenta::where('id', '!=', $bacenta->id)->orderBy('bacenta_name')->value('id');
 
-        return compact('comparisonId', 'today', 'weekStart', 'sundayService', 'weeklyServices', 'weeklyTotal', 'totalMembers', 'newThisMonth', 'newThisWeek', 'latestSunday', 'sundayReport', 'weeklyReports', 'latestWeekly', 'thisWeekReports', 'busingDate', 'busingTotal', 'sontaBreakdown', 'recentMembers', 'history', 'monthAvg', 'activeMembers', 'birthdays');
+        return compact('totalShepherds', 'comparisonId', 'today', 'weekStart', 'sundayService', 'weeklyServices', 'weeklyTotal', 'totalMembers', 'newThisMonth', 'newThisWeek', 'latestSunday', 'sundayReport', 'weeklyReports', 'latestWeekly', 'thisWeekReports', 'busingDate', 'busingTotal', 'sontaBreakdown', 'recentMembers', 'history', 'monthAvg', 'activeMembers', 'birthdays');
     }
 
     public function compare(Bacenta $a, Bacenta $b): array
