@@ -24,11 +24,19 @@
         <strong class="db-metric-value">{{ number_format($totalMembers) }}</strong>
         <div class="db-metric-foot"><span class="db-stat-badge">+{{ number_format($newThisMonth) }}</span> registered in {{ $today->format('F') }} <span class="db-metric-arrow">↗</span></div>
     </a>
+    @if($isAdmin)
     <a class="db-metric" href="{{ route($isAdmin ? 'bacenta.index' : 'members.index') }}">
         <div class="db-metric-label">{{ $isAdmin ? 'Active Bacentas' : 'Your active Bacenta' }} <span class="db-metric-icon db-icon-sage"><x-dashboard-icon name="groups"/></span></div>
         <strong class="db-metric-value">{{ number_format($activeGroups) }}</strong>
         <div class="db-metric-foot">{{ number_format($totalGroups) }} {{ $isAdmin ? 'groups across our church' : 'group in your account' }} <span class="db-metric-arrow">↗</span></div>
     </a>
+    @else
+    <a class="db-metric" href="{{ route('members.index') }}">
+        <div class="db-metric-label">New members this month <span class="db-metric-icon db-icon-sage"><x-dashboard-icon name="members"/></span></div>
+        <strong class="db-metric-value">{{ number_format($newThisMonth) }}</strong>
+        <div class="db-metric-foot">Registered in {{ $today->format('F') }} <span class="db-metric-arrow">↗</span></div>
+    </a>
+    @endif
     <a class="db-metric" href="{{ route($isAdmin ? 'ministry.index' : 'members.index') }}">
         <div class="db-metric-label">Active Sontas <span class="db-metric-icon db-icon-sand"><x-dashboard-icon name="heart"/></span></div>
         <strong class="db-metric-value">{{ number_format($activeMinistries) }}</strong>
@@ -41,6 +49,11 @@
     </div>
 </section>
 
+<section class="bo-panel shepherd-summary">
+    <div><p class="db-eyebrow">PEOPLE CARING FOR PEOPLE</p><h2>{{ $isAdmin ? 'Church shepherds' : 'Shepherds in your Bacenta' }}</h2><p>Members recognised for their shepherding role.</p></div>
+    <strong>{{ number_format($totalShepherds) }}</strong>
+    <a class="db-button db-button-secondary" href="{{ route($isAdmin ? 'shepherds.index' : 'bacenta.shepherds') }}">View shepherds <x-dashboard-icon name="arrow"/></a>
+</section>
 <div class="db-content-grid">
     <section class="db-panel db-chart-panel" aria-labelledby="attendance-heading">
         <div class="db-panel-heading">
@@ -93,11 +106,13 @@
             @endif
             <div><dt>Busing attendance</dt><dd>{{ $latestBusing !== null ? number_format($latestBusing) : '—' }}</dd></div>
         </dl>
+        @if($isAdmin)
         <div class="db-reporting">
             <div><span>Bacenta reports received</span><strong>{{ $reportedGroups }} / {{ $activeGroups }}</strong></div>
             <progress value="{{ $reportedGroups }}" max="{{ max(1, $activeGroups) }}" aria-label="{{ $reportedGroups }} of {{ $activeGroups }} currently active Bacentas have submitted membership reports"></progress>
             <p>{{ $latestDate ? ($activeGroups > 0 ? $reportingPercent.'% of currently active Bacentas have reported.' : 'No active Bacentas configured.') : 'Awaiting the first service report.' }}</p>
         </div>
+        @endif
         <p class="db-snapshot-note">— means not recorded. Counts are separate measures and should not be added together.</p>
     </section>
 
@@ -111,7 +126,7 @@
                     <tbody>
                         @foreach ($recentMembers as $member)
                             <tr>
-                                <td><a class="db-person" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $member->id) }}"><span class="db-avatar db-avatar-{{ $loop->index % 3 }}">{{ mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1)) }}</span><span><strong>{{ $member->first_name }} {{ $member->last_name }}</strong><small>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</small><small class="db-mobile-group">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span></a></td>
+                                <td><a class="db-person" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $member->id) }}"><span class="db-avatar db-avatar-{{ $loop->index % 3 }}">{{ mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1)) }}</span><span><strong>{{ $member->first_name }} {{ $member->last_name }} <x-member-leader-badge :member="$member"/></strong><small>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</small><small class="db-mobile-group">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span></a></td>
                                 <td class="db-group-column"><span class="db-group-badge">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</span></td>
                                 <td class="db-added-date">{{ $member->created_at?->format('d M Y') ?? '—' }}</td>
                             </tr>
@@ -130,7 +145,7 @@
         @forelse ($birthdays as $birthday)
             <a class="db-birthday" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $birthday['member']->id) }}">
                 <span class="db-birthday-date"><strong>{{ $birthday['date']->format('d') }}</strong><small>{{ $birthday['date']->format('M') }}</small></span>
-                <span class="db-birthday-name"><strong>{{ $birthday['member']->first_name }} {{ $birthday['member']->last_name }}</strong><small>{{ $birthday['member']->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span>
+                <span class="db-birthday-name"><strong>{{ $birthday['member']->first_name }} {{ $birthday['member']->last_name }} <x-member-leader-badge :member="$birthday['member']"/></strong><small>{{ $birthday['member']->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span>
                 <span class="db-birthday-when {{ $birthday['days'] === 0 ? 'is-today' : '' }}">{{ $birthday['days'] === 0 ? 'Today!' : ($birthday['days'] === 1 ? 'Tomorrow' : 'In '.$birthday['days'].' days') }}</span>
             </a>
         @empty
@@ -139,11 +154,13 @@
     </section>
 </div>
 
+@if($isAdmin)
 <section class="db-followup" aria-labelledby="followup-heading">
     <div class="db-followup-heading"><span class="db-followup-icon"><x-dashboard-icon name="{{ $missingGroups->isNotEmpty() ? 'groups' : 'check' }}"/></span><div><h2 id="followup-heading">{{ !$latestDate ? 'Ready for your first reports.' : ($missingGroups->isEmpty() ? ($activeGroups ? 'All active Bacentas have reported.' : 'Add your first active Bacenta.') : $missingGroups->count().' Bacentas still to report.') }}</h2><p>{{ $latestDate ? 'Membership reports for '.$selectedService->name.' · '.$latestDate->format('d M Y').'. Based on currently active Bacentas.' : 'Reporting progress will appear once attendance is recorded for the selected service.' }}</p></div></div>
     @if ($missingGroups->isNotEmpty())
         <details class="db-missing-groups"><summary>View outstanding reports <span aria-hidden="true">↓</span></summary><div class="db-missing-list">@foreach ($missingGroups as $group)<a href="{{ route($isAdmin ? 'bacenta.member' : 'members.index', $isAdmin ? ['id' => $group->id] : []) }}">{{ $group->bacenta_name }} <x-dashboard-icon name="arrow"/></a>@endforeach</div></details>
     @endif
 </section>
+@endif
 @endsection
 

@@ -1,7 +1,7 @@
 @extends('layouts.landing')
 
 @section('title', 'Welcome | First Love Arusha')
-@section('description', 'Welcome to First Love Arusha. Sign in to your admin or Bacenta account to care for our church family.')
+@section('description', 'Welcome to First Love Arusha. Sign in to your admin, Bacenta, or Sonta account to care for our church family.')
 
 @section('content')
 <div class="welcome-page">
@@ -36,24 +36,18 @@
                     <p>Choose your space to get started.</p>
                 </div>
 
-                <div class="welcome-login-grid">
-                    <a class="welcome-login-card welcome-login-admin" href="{{ route('login') }}" aria-labelledby="admin-login-title" aria-describedby="admin-login-description">
-                        <span class="welcome-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="6" height="6" rx="1.5"/><rect x="14.5" y="3.5" width="6" height="6" rx="1.5"/><rect x="3.5" y="14.5" width="6" height="6" rx="1.5"/><rect x="14.5" y="14.5" width="6" height="6" rx="1.5"/></svg>
-                        </span>
-                        <h3 id="admin-login-title">Admin Login</h3>
-                        <p id="admin-login-description">Care for the church.<br>Manage members and services.</p>
-                        <span class="welcome-card-action">Enter admin portal <span aria-hidden="true">↗</span></span>
-                    </a>
-
-                    <a class="welcome-login-card welcome-login-bacenta" href="{{ route('bacenta.login') }}" aria-labelledby="bacenta-login-title" aria-describedby="bacenta-login-description">
-                        <span class="welcome-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="7.5" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4.7a3 3 0 0 1 0 5.6M18 12.5a5 5 0 0 1 3 4.6V20"/></svg>
-                        </span>
-                        <h3 id="bacenta-login-title">Bacenta Login</h3>
-                        <p id="bacenta-login-description">Lead your community.<br>Connect members and attendance.</p>
-                        <span class="welcome-card-action">Enter Bacenta portal <span aria-hidden="true">↗</span></span>
-                    </a>
+                <div class="welcome-portal-list">
+                    @foreach([
+                        ['route' => 'login', 'title' => 'Admin Login', 'icon' => 'home', 'description' => 'Care for the church. Manage people and services.', 'number' => '01'],
+                        ['route' => 'bacenta.login', 'title' => 'Bacenta Login', 'icon' => 'groups', 'description' => 'Know your members. Keep your family connected.', 'number' => '02'],
+                        ['route' => 'sonta.login', 'title' => 'Sonta Login', 'icon' => 'heart', 'description' => 'Bring your gifts together. Record your team’s ministry.', 'number' => '03'],
+                    ] as $portal)
+                        <a class="welcome-portal" href="{{ route($portal['route']) }}">
+                            <span class="welcome-portal-icon"><x-dashboard-icon :name="$portal['icon']"/></span>
+                            <span class="welcome-portal-copy"><span class="welcome-portal-title">{{ $portal['title'] }}</span><span class="welcome-portal-description">{{ $portal['description'] }}</span></span>
+                            <span class="welcome-portal-arrow" aria-hidden="true"><x-dashboard-icon name="arrow"/></span>
+                        </a>
+                    @endforeach
                 </div>
 
                 <p class="welcome-help">Need help signing in? Please contact your church administrator.</p>

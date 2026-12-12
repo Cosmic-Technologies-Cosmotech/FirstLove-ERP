@@ -44,7 +44,7 @@
                     @forelse($members as $member)
                         <tr class="hover:bg-gray-100 transition">
                             <td class="p-2 border border-gray-300">{{ __($loop->index + $members->firstItem()) }}</td>
-                            <td class="p-2 border border-gray-300">{{ $member->first_name }} {{ $member->last_name }}</td>
+                            <td class="p-2 border border-gray-300">{{ $member->first_name }} {{ $member->last_name }} <x-member-leader-badge :member="$member"/></td>
                             <td class="p-2 border border-gray-300">{{ $member->phone }}</td>
                             <td class="p-2 border border-gray-300">{{ $member->school }}</td>
                             <td class="p-2 border border-gray-300">{{ $member->bacenta->bacenta_name ?? '' }}</td>

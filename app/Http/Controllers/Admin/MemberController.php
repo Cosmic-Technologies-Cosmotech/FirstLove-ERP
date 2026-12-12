@@ -2,21 +2,46 @@
 
 namespace App\Http\Controllers\Admin;
 
-use Carbon\Carbon;
 use App\Services\MemberPhoto;
+use App\Services\MemberAttendanceHistory;
+use App\Services\MemberTransfers;
+use App\Models\MemberTransfer;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\Bacenta;
 use App\Models\Ministry;
 use Illuminate\Http\Request;
-use App\Models\MembershipAttendance;
 
 class MemberController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+    public function shepherds(Request $request)
+    {
+        $data = $request->validate(['bacenta_id' => ['nullable', 'integer', 'exists:bacentas,id']]);
+        $members = Member::with(['bacenta', 'fellowship'])->where('is_shepherd', true)
+            ->when($data['bacenta_id'] ?? null, fn ($query, $id) => $query->where('bacenta_id', $id))
+            ->orderBy('first_name')->paginate(20)->withQueryString();
+        $bacentas = Bacenta::orderBy('bacenta_name')->get();
+        $totalShepherds = Member::where('is_shepherd', true)->count();
+        return view('admin.member.shepherds', compact('members', 'bacentas', 'totalShepherds'));
+    }
+
+    public function shepherd(Request $request, $id)
+    {
+        $data = $request->validate(['is_shepherd' => ['required', 'boolean']]);
+        Member::findOrFail($id)->update($data);
+        return to_route('member.details', $id)->with('success', 'Shepherd status updated.');
+    }
+
+    public function search(Request $request, \App\Services\MemberSearch $search)
+    {
+        $data = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'ministry_id' => ['nullable', 'integer', 'exists:ministries,id'], 'bacenta_id' => ['nullable', 'integer', 'exists:bacentas,id']]);
+        return response()->json($search->search($data['q'] ?? '', isset($data['bacenta_id']) ? (int) $data['bacenta_id'] : null, isset($data['ministry_id']) ? (int) $data['ministry_id'] : null));
+    }
+
     public function index()
     {
         $members = Member::with(['bacenta', 'fellowship'])->orderBy('first_name')->paginate(20);
@@ -43,7 +68,7 @@ class MemberController extends Controller
             'first_name' => 'required|string|max:255',
             'middle_name' => 'nullable|string|max:255',
             'last_name' => 'required|string|max:255',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Validate image if provided
+            'profile_picture' => MemberPhoto::rules(),
             'dob' => 'nullable|date|before:today',
             'school' => 'nullable|string|max:255',
             'phone' => 'required|string|unique:members,phone|regex:/^([0-9\s\-\+\(\)]*)$/', // Phone format validation
@@ -56,22 +81,12 @@ class MemberController extends Controller
             'speaks_in_tongues' => 'nullable|boolean',
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',
-        ]);
+        ], MemberPhoto::messages());
     
-        // Handle file upload
-        // This will not work because of hostinger storage link limitation
-        //if ($request->hasFile('profile_picture')) {
-        //    $validatedData['profile_picture'] = $request->file('profile_picture')->store('profile_pictures', 'public');
-        //}
-
-        //makeshift code for top reason
         if ($request->hasFile('profile_picture')) {
-            $file = $request->file('profile_picture');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('profile_pictures'), $filename);
-            $validatedData['profile_picture'] = 'profile_pictures/' . $filename;
+            $validatedData['profile_picture'] = app(MemberPhoto::class)->store($request->file('profile_picture'));
         }
-    
+
         // Ensure boolean fields are properly cast
         $validatedData['speaks_in_tongues'] = $request->boolean('speaks_in_tongues');
         $validatedData['baptized'] = $request->boolean('baptized');
@@ -99,22 +114,23 @@ class MemberController extends Controller
         $member = Member::with(['bacenta', 'fellowship'])->findOrFail($id);
         $bacentas = Bacenta::orderBy('bacenta_name')->get();
         $ministries = Ministry::orderBy('name')->get();
-        $attendanceSummary = $this->attendanceSummary($member);
+        $attendanceSummary = app(MemberAttendanceHistory::class)->monthSummary($member);
+        $transferHistory = MemberTransfer::with(['fromBacenta', 'toBacenta', 'fromMinistry', 'toMinistry', 'bacentaActor', 'adminActor'])->where('member_id', $member->id)->orderByDesc('transferred_at')->paginate(10, ['*'], 'transfers_page');
 
-        return view('admin.member.details', compact('member', 'bacentas', 'ministries', 'attendanceSummary'));
+        return view('admin.member.details', compact('member', 'bacentas', 'ministries', 'attendanceSummary', 'transferHistory'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, MemberTransfers $transfers)
     {
         $member = Member::findOrFail($id);
         $validatedData = $request->validate([
             'first_name' => 'required|string|max:255',
             'middle_name' => 'nullable|string|max:255',
             'last_name' => 'required|string|max:255',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // Validate image if provided
+            'profile_picture' => MemberPhoto::rules(),
             'dob' => 'nullable|date|before:today',
             'school' => 'nullable|string|max:255',
             'phone' => ['required', 'string', 'max:255', 'regex:/^([0-9\s\-\+\(\)]*)$/', Rule::unique('members', 'phone')->ignore($member->id)],
@@ -127,7 +143,7 @@ class MemberController extends Controller
             'speaks_in_tongues' => 'nullable|boolean',
             'baptized' => 'nullable|boolean',
             'nbs_certified' => 'nullable|boolean',
-        ]);
+        ], MemberPhoto::messages());
     
         // Handle file upload
         if ($request->hasFile('profile_picture')) {
@@ -139,69 +155,42 @@ class MemberController extends Controller
         $validatedData['baptized'] = $request->boolean('baptized');
         $validatedData['nbs_certified'] = $request->boolean('nbs_certified');
 
+        $transfers->transfer($member, ['bacenta_id' => $validatedData['bacenta_id'], 'ministry' => $validatedData['ministry'] ?? null], 'web', auth('web')->id(), true);
+        unset($validatedData['bacenta_id'], $validatedData['ministry']);
         $member->update($validatedData);
         return redirect()->route('member.details', $member->id)->with('success', 'Member updated successfully.');
+    }
+
+    public function transfer(Request $request, $id, MemberTransfers $transfers)
+    {
+        $member = Member::findOrFail($id);
+        $data = $request->validate([
+            'bacenta_id' => ['required', 'integer', 'exists:bacentas,id'],
+            'ministry' => ['nullable', 'integer', 'exists:ministries,id'],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $transfers->transfer($member, $data, 'web', auth('web')->id());
+        return to_route('member.details', $member->id)->with('success', 'Member transfer saved and added to their history.');
     }
 
     public function change_profile_image(Request $request)
     {
         $data = $request->validateWithBag('photo', [
             'member_id' => ['required', 'integer'],
-            'profile_picture' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
-        ]);
+            'profile_picture' => MemberPhoto::rules(required: true),
+        ], MemberPhoto::messages());
         $member = Member::findOrFail($data['member_id']);
-        $member->profile_picture = app(MemberPhoto::class)->store($request->file('profile_picture'));
+        $member->profile_picture = app(MemberPhoto::class)->store($request->file('profile_picture'), 'photo');
         $member->save();
 
         return to_route('member.details', $member->id)->with('success', 'Member photo updated successfully.');
     }
 
-    public function attendanceLog($id)
+    public function attendanceLog(Request $request, $id, MemberAttendanceHistory $history)
     {
         $member = Member::with(['bacenta', 'fellowship'])->findOrFail($id);
-        $attendances = MembershipAttendance::with(['service', 'bacenta'])
-            ->orderBy('service_date', 'desc')
-            ->get()
-            ->filter(fn ($attendance) => in_array((int) $member->id, $attendance->presentMemberIds(), true));
-        $attendanceSummary = $this->attendanceSummary($member);
 
-        return view('admin.member.attendance_log', compact('member', 'attendances', 'attendanceSummary'));
-    }
-
-    private function attendanceSummary(Member $member): array
-    {
-        $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
-        $today = Carbon::today()->toDateString();
-        $attendances = MembershipAttendance::with('service')->where('bacenta_id', $member->bacenta_id)
-            ->whereBetween('service_date', [$startOfMonth, $today])
-            ->get();
-
-        $totalServices = $attendances->count();
-        $attendedServices = $attendances
-            ->filter(fn ($attendance) => in_array((int) $member->id, $attendance->presentMemberIds(), true))
-            ->count();
-        $percentage = $totalServices > 0 ? round(($attendedServices / $totalServices) * 100) : 0;
-
-        if ($percentage >= 80) {
-            $level = 'Sheep Stage';
-            $description = 'Very committed';
-            $barClass = 'bg-emerald-500';
-            $badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        } elseif ($percentage >= 50) {
-            $level = 'Goat Stage';
-            $description = 'Moderately committed';
-            $barClass = 'bg-amber-500';
-            $badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
-        } else {
-            $level = 'Deer Stage';
-            $description = 'Not Committed';
-            $barClass = 'bg-red-500';
-            $badgeClass = 'bg-red-50 text-red-700 border-red-200';
-        }
-
-        $recentAttendance = $attendances->sortByDesc('service_date')->take(4)->values();
-
-        return compact('totalServices', 'attendedServices', 'percentage', 'level', 'description', 'barClass', 'badgeClass', 'recentAttendance');
+        return view('admin.member.attendance_log', ['member' => $member] + $history->page($member, $request, true));
     }
 
     /**

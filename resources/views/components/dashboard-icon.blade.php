@@ -18,5 +18,6 @@
         @case('menu') <path d="M4 6h16M4 12h16M4 18h16"/> @break
         @case('check') <path d="m5 12 4 4L19 6"/> @break
         @case('gift') <rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13m0-13H8a2.5 2.5 0 1 1 2.4-3.2L12 8Zm0 0h4a2.5 2.5 0 1 0-2.4-3.2L12 8Z"/> @break
+        @case('crown') <path d="m3 8 5 4 4-7 4 7 5-4-2 12H5L3 8Z"/><path d="M6 16h12M3 21h18"/> @break
     @endswitch
 </svg>

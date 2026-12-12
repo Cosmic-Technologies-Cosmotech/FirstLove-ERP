@@ -62,23 +62,16 @@
 .welcome-access-heading { margin-bottom: 15px; }
 .welcome-access-heading h2 { margin: 0 0 3px; font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
 .welcome-access-heading p { margin: 0; color: var(--welcome-muted); font-size: 12px; }
-.welcome-login-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
-.welcome-login-card { display: flex; flex-direction: column; padding: 22px 20px 18px; border: 1px solid transparent; border-radius: 16px; transition: transform .2s, box-shadow .2s, border-color .2s; }
-.welcome-login-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px #203d3214; }
-.welcome-login-admin { background: var(--welcome-ink); color: #fff; }
-.welcome-login-admin:hover { border-color: #6c8f75; }
-.welcome-login-bacenta { background: #e9eddf; color: var(--welcome-ink); border-color: #dbe1cf; }
-.welcome-login-bacenta:hover { border-color: #82967f; }
-.welcome-card-icon { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 18px; border: 1px solid #ffffff38; border-radius: 10px; }
-.welcome-card-icon svg { width: 21px; height: 21px; }
-.welcome-login-bacenta .welcome-card-icon { border-color: #203d322e; }
-.welcome-login-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; letter-spacing: -.3px; }
-.welcome-login-card p { margin: 0 0 23px; color: #d1ddd3; font-size: 11px; line-height: 1.8; }
-.welcome-login-bacenta p { color: #53634e; }
-.welcome-card-action { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 13px; border-top: 1px solid #ffffff26; font-size: 11px; font-weight: 600; }
-.welcome-login-bacenta .welcome-card-action { border-color: #203d3226; }
-.welcome-card-action > span { font-size: 19px; font-weight: 400; line-height: 1; transition: transform .2s; }
-.welcome-login-card:hover .welcome-card-action > span { transform: translate(2px, -2px); }
+.welcome-portal-list { display:grid; gap:10px; }
+.welcome-portal { display:flex; align-items:center; gap:15px; min-width:0; min-height:88px; padding:16px 18px; background:#fffefa; border:1px solid #dce2d5; border-radius:16px; color:#203d32; transition:background .2s,border-color .2s,box-shadow .2s; }
+.welcome-portal:hover { background:#eef2e7; border-color:#99ae93; box-shadow:0 5px 18px #203d3209; }
+.welcome-portal-icon { width:42px; height:42px; flex-shrink:0; display:grid; place-items:center; border-radius:12px; background:#eaf0e2; color:#355742; }
+.welcome-portal-icon svg { width:21px; height:21px; }
+.welcome-portal-copy { display:flex; flex:1; flex-direction:column; gap:5px; min-width:0; }
+.welcome-portal-title { font-size:15px; font-weight:650; letter-spacing:-.2px; }
+.welcome-portal-description { font-size:11px; line-height:1.6; color:#6d7867; }
+.welcome-portal-arrow { width:29px; height:29px; flex-shrink:0; display:grid; place-items:center; border-radius:50%; background:#203d32; color:#fffefa; }
+.welcome-portal-arrow svg { width:15px; height:15px; }
 .welcome-help { margin: 16px 0 0; color: var(--welcome-muted); font-size: 10px; line-height: 1.7; }
 
 .welcome-story { position: relative; isolation: isolate; min-height: 660px; overflow: hidden; border-radius: 160px 160px 20px 20px; background: #203d32; }
@@ -107,7 +100,6 @@
     .welcome-header, .welcome-main, .welcome-footer { width: calc(100% - 64px); }
     .welcome-main { gap: 32px; }
     .welcome-intro h1 { font-size: 64px; letter-spacing: -3px; }
-    .welcome-login-card { padding-inline: 16px; }
     .welcome-story { border-radius: 130px 130px 18px 18px; }
     .welcome-story-top { padding: 52px 28px 0; }
     .welcome-story-bottom { right: 28px; left: 28px; }
@@ -119,8 +111,6 @@
     .welcome-intro { max-width: 580px; width: 100%; margin-inline: auto; padding: 0; }
     .welcome-intro h1 { font-size: clamp(60px, 10vw, 78px); }
     .welcome-description { max-width: 490px; }
-    .welcome-login-card { padding: 24px; }
-    .welcome-login-card p, .welcome-card-action { font-size: 12px; }
     .welcome-help { font-size: 11px; }
     .welcome-story { min-height: 460px; border-radius: 100px 100px 18px 18px; }
     .welcome-story-image { object-position: center 60%; }
@@ -143,12 +133,6 @@
     .welcome-intro h1 { font-size: 61px; }
     .welcome-description { font-size: 13px; line-height: 1.8; margin-top: 20px; }
     .welcome-access { margin-top: 28px; }
-    .welcome-login-grid { gap: 10px; }
-    .welcome-login-card { padding: 18px 13px 15px; border-radius: 12px; }
-    .welcome-login-card h3 { font-size: 15px; }
-    .welcome-login-card p { font-size: 11px; margin-bottom: 18px; }
-    .welcome-card-action { font-size: 10px; }
-    .welcome-card-icon { margin-bottom: 16px; }
     .welcome-story { min-height: 420px; border-radius: 90px 90px 16px 16px; }
     .welcome-story-top { padding: 32px 26px 0; }
     .welcome-story-star { width: 32px; height: 32px; }
@@ -159,13 +143,18 @@
 
 @media (max-width: 360px) {
     .welcome-intro h1 { font-size: 54px; }
-    .welcome-login-grid { grid-template-columns: 1fr; }
-    .welcome-login-card { padding: 22px; }
-    .welcome-login-card p, .welcome-card-action { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     html:has(.welcome-page) { scroll-behavior: auto; }
     .welcome-page a, .welcome-card-action > span { transition: none; }
-    .welcome-login-card:hover, .welcome-login-card:hover .welcome-card-action > span { transform: none; }
 }
+
+@media(max-width:480px) {
+    .welcome-portal { padding:14px; gap:12px; min-height:84px; }
+    .welcome-portal-icon { width:36px; height:36px; border-radius:10px; }
+    .welcome-portal-title { font-size:14px; }
+    .welcome-portal-description { font-size:11px; }
+    .welcome-portal-arrow { width:25px; height:25px; }
+}
+@media(prefers-reduced-motion:reduce) { .welcome-portal { transition:none; } }

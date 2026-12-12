@@ -1,10 +1,13 @@
+@import './page-guide.css';
 @import './welcome.css';
 @import './login.css';
 @import './dashboard.css';
 @import './workspace.css';
 @import './member-profile.css';
+@import './member-attendance.css';
 @import './attendance.css';
 @import './attendance-recording.css';
+@import './bacenta-insights.css';
 @import './bacenta-attendance.css';
 
 @tailwind base;

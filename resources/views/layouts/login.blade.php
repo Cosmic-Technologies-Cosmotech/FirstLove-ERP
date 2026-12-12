@@ -30,9 +30,11 @@
         </aside>
 
         <section class="login-panel" aria-labelledby="login-title">
+            <div class="login-portal-caption">YOUR SPACE TO SERVE</div>
             <nav class="login-portals" aria-label="Choose your login portal">
-                <a href="{{ route('login') }}" class="@yield('admin-tab-class')" aria-current="@yield('admin-current', 'false')">Admin</a>
-                <a href="{{ route('bacenta.login') }}" class="@yield('bacenta-tab-class')" aria-current="@yield('bacenta-current', 'false')">Bacenta</a>
+                <a href="{{ route('login') }}" class="@yield('admin-tab-class')" aria-current="@yield('admin-current', 'false')"><x-dashboard-icon name="home"/><span>Admin</span></a>
+                <a href="{{ route('bacenta.login') }}" class="@yield('bacenta-tab-class')" aria-current="@yield('bacenta-current', 'false')"><x-dashboard-icon name="groups"/><span>Bacenta</span></a>
+                <a href="{{ route('sonta.login') }}" class="@yield('sonta-tab-class')" aria-current="@yield('sonta-current', 'false')"><x-dashboard-icon name="heart"/><span>Sonta</span></a>
             </nav>
 
             <div class="login-heading">

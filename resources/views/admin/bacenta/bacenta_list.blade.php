@@ -6,10 +6,10 @@
 @include('partials.form-errors')
 <div class="fl-catalog-layout">
     <section class="fl-directory" aria-labelledby="directory-title">
-        <div class="fl-directory-heading"><div><h2 id="directory-title">Your Bacentas <span>{{ $bacentas->total() }}</span></h2><p>{{ $activeCount }} active groups across the church</p></div><x-dashboard-icon name="groups"/></div>
+        <div class="fl-directory-heading"><div><h2 id="directory-title">Your Bacentas <span>{{ $bacentas->total() }}</span></h2><p>{{ $activeCount }} active groups across the church</p></div><a class="db-button db-button-secondary" href="{{ route('bacenta.compare') }}">Compare Bacentas <x-dashboard-icon name="chart"/></a></div>
         <div class="fl-card-grid">
             @forelse($bacentas as $group)
-                <article class="fl-directory-card"><div class="fl-card-top"><span class="fl-card-icon"><x-dashboard-icon name="groups"/></span><span class="fl-status {{ $group->is_active ? 'is-active' : '' }}">{{ $group->is_active ? 'Active' : 'Inactive' }}</span></div><h3>{{ $group->bacenta_name }}</h3><p class="fl-card-subtitle">{{ $group->location }}</p><dl class="fl-card-facts"><div><dt>Leader</dt><dd>{{ $group->leader ? $group->leader->first_name.' '.$group->leader->last_name : 'Not assigned yet' }}</dd></div><div><dt>Members</dt><dd>{{ number_format($group->members_count) }}</dd></div></dl><div class="fl-card-footer"><a href="{{ route('bacenta.member', $group->id) }}">View members <span aria-hidden="true">↗</span></a><a href="{{ route('bacenta.index', ['edit' => $group->id]) }}#entry-form" aria-label="Edit {{ $group->bacenta_name }}">Edit</a></div></article>
+                <article class="fl-directory-card"><div class="fl-card-top"><span class="fl-card-icon"><x-dashboard-icon name="groups"/></span><span class="fl-status {{ $group->is_active ? 'is-active' : '' }}">{{ $group->is_active ? 'Active' : 'Inactive' }}</span></div><h3>{{ $group->bacenta_name }}</h3><p class="fl-card-subtitle">{{ $group->location }}</p><dl class="fl-card-facts"><div><dt>Leader</dt><dd>{{ $group->leader ? $group->leader->first_name.' '.$group->leader->last_name : 'Not assigned yet' }}</dd></div><div><dt>Members</dt><dd>{{ number_format($group->members_count) }}</dd></div></dl><div class="fl-card-footer"><a href="{{ route('bacenta.overview', $group->id) }}">View overview <span aria-hidden="true">↗</span></a><a href="{{ route('bacenta.member', $group->id) }}">Members</a><a href="{{ route('bacenta.index', ['edit' => $group->id]) }}#entry-form" aria-label="Edit {{ $group->bacenta_name }}">Edit</a></div></article>
             @empty
                 <div class="fl-empty"><span class="fl-card-icon"><x-dashboard-icon name="groups"/></span><h3>Start your first Bacenta.</h3><p>A place for people to connect, grow, and belong. Use the form to create one.</p></div>
             @endforelse
@@ -23,7 +23,7 @@
             @if($editing)<input type="hidden" name="id" value="{{ $editing->id }}">@endif
             <x-form-input name="bacenta_name" label="Bacenta name" :value="$editing?->bacenta_name" required maxlength="255" placeholder="e.g. Njiro Bacenta"/>
             <x-form-input name="location" label="Location" :value="$editing?->location" required maxlength="255" placeholder="Area or meeting location"/>
-            <x-form-field name="bacenta_leader_id" label="Bacenta leader"><select name="bacenta_leader_id" id="bacenta_leader_id"><option value="">Assign a leader later</option>@foreach($leaders as $leader)<option value="{{ $leader->id }}" @selected((string) old('bacenta_leader_id', $editing?->bacenta_leader_id) === (string) $leader->id)>{{ $leader->first_name }} {{ $leader->last_name }}</option>@endforeach</select></x-form-field>
+            <x-form-field name="bacenta_leader_id" label="Bacenta leader"><x-member-select :selected="$selectedLeader" /></x-form-field>
             <x-form-toggle name="is_active" label="Active Bacenta" description="Available when assigning new members." :value="$editing?->is_active ?? true"/>
             <div class="fl-form-divider"><span>Login details</span></div>
             <x-form-input name="username" label="Username" :value="$editing?->username" required maxlength="255" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Unique Bacenta username"/>

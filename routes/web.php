@@ -26,8 +26,16 @@ Route::prefix('admin')->group(function () {
 
         // BACENTA CONTROLLER ROUTES
         Route::get('/bacentas', [BacentaController::class, 'index'])->name('bacenta.index');
+        Route::get('/bacentas/compare', [BacentaController::class, 'compare'])->name('bacenta.compare');
+        Route::get('/bacentas/{id}/overview', [BacentaController::class, 'overview'])->name('bacenta.overview');
         Route::post('/add-bacenta', [BacentaController::class, 'addEdit'])->name('bacenta.add');
         Route::get('/bacenta-members/{id}', [BacentaController::class, 'eachBacentaMember'])->name('bacenta.member');
+
+        Route::patch('/bacentas/{id}/leader', [BacentaController::class, 'assignLeader'])->name('bacenta.leader');
+        Route::get('/shepherds', [MemberController::class, 'shepherds'])->name('shepherds.index');
+        Route::patch('/members/{id}/shepherd', [MemberController::class, 'shepherd'])->name('member.shepherd');
+
+        Route::get('/member-search', [MemberController::class, 'search'])->middleware('throttle:90,1')->name('member.search');
 
         // MEMBER CONTROLLER ROUTES
         Route::get('/members', [MemberController::class, 'index'])->name('member.index');
@@ -37,6 +45,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/member-attendance/{id}', [MemberController::class, 'attendanceLog'])->name('member.attendance');
         Route::post('/member-picture-update', [MemberController::class, 'change_profile_image'])->name('member.image');
         Route::put('/member-update/{id}', [MemberController::class, 'update'])->name('member.update');
+        Route::post('/member-transfer/{id}', [MemberController::class, 'transfer'])->name('member.transfer');
 
         // MINISTRY CONTROLLER ROUTES
         Route::get('/ministries', [MinistryController::class, 'index'])->name('ministry.index');
@@ -72,6 +81,8 @@ Route::prefix('bacenta')->group(function () {
 
     // ALL BACENTA ROUTES GOES HERE
     Route::middleware('auth:bacenta')->group(function () {
+        Route::patch('members/{id}/shepherd', [MembersController::class, 'shepherd'])->name('members.shepherd');
+        Route::get('shepherds', [MembersController::class, 'shepherds'])->name('bacenta.shepherds');
         Route::get('dashboard', [DashboardController::class, 'index'])->name('bacenta.dashboard');
 
         Route::get('member', [MembersController::class, 'index'])->name('members.index');
@@ -80,11 +91,23 @@ Route::prefix('bacenta')->group(function () {
         Route::get('member-detail/{id}', [MembersController::class, 'detail'])->name('members.detail');
         Route::get('member-attendance/{id}', [MembersController::class, 'attendanceLog'])->name('members.attendance');
         Route::put('/member-update/{id}', [MembersController::class, 'update'])->name('members.update');
+        Route::post('/member-transfer/{id}', [MembersController::class, 'transfer'])->name('members.transfer');
         Route::post('/member-picture-update', [MembersController::class, 'change_profile_image'])->name('members.image');
         Route::get('membership/attendance', [BacentaAttendanceController::class, 'index'])->name('membership.index');
         Route::get('membership/attendance/present-members', [BacentaAttendanceController::class, 'presentMembers'])->name('membership.present-members');
         Route::post('membership-submiit', [BacentaAttendanceController::class, 'membershipAttendance'])->name('membership.submit');
     });
+});
+
+Route::prefix('sonta')->name('sonta.')->group(function () {
+    Route::get('login', [\App\Http\Controllers\Sonta\AuthController::class, 'show'])->name('login');
+    Route::post('login', [\App\Http\Controllers\Sonta\AuthController::class, 'login'])->middleware('throttle:6,1');
+    Route::middleware(['auth:sonta', \App\Http\Middleware\ActiveSonta::class])->group(function () {
+        Route::get('overview', [\App\Http\Controllers\Sonta\PortalController::class, 'overview'])->name('overview');
+        Route::get('ministry-register', [\App\Http\Controllers\Sonta\PortalController::class, 'register'])->name('register');
+        Route::post('ministry-register', [\App\Http\Controllers\Sonta\PortalController::class, 'save'])->name('register.save');
+    });
+    Route::post('logout', [\App\Http\Controllers\Sonta\AuthController::class, 'logout'])->middleware('auth:sonta')->name('logout');
 });
 
 require __DIR__.'/auth.php';

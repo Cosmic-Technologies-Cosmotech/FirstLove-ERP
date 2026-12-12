@@ -3,7 +3,8 @@
     $initials = mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1));
     $profileRoute = $memberProfileIsAdmin ? 'member.details' : 'members.detail';
     $attendanceRoute = $memberProfileIsAdmin ? 'member.attendance' : 'members.attendance';
-    $hasReports = $attendanceSummary['totalServices'] > 0;
+    $hasReports = $attendanceSummary['reportedServices'] > 0;
+    $hasConfirmedReports = $attendanceSummary['totalServices'] > 0;
     $phoneLink = preg_replace('/[^0-9+]/', '', $member->phone ?? '');
     $whatsappLink = preg_replace('/[^0-9]/', '', $member->whatsapp ?? '');
     $formatDate = fn ($value) => $value ? \Carbon\Carbon::parse($value)->format('d M Y') : 'Not recorded';
@@ -16,17 +17,17 @@
 <section class="mp-hero" aria-labelledby="member-name">
     <div class="mp-identity">
         <div class="mp-portrait">
-            @if($member->profile_picture)<img src="{{ asset($member->profile_picture) }}" alt="{{ $fullName }}">@else<span>{{ $initials }}</span>@endif
+            <div class="mp-portrait-crop"><x-member-photo :member="$member" :alt="$fullName" :lazy="false"/></div>
             <button type="button" class="mp-camera" data-open-photo aria-label="Change photo for {{ $fullName }}"><x-dashboard-icon name="camera"/></button>
         </div>
-        <div class="mp-identity-copy"><p class="db-eyebrow">ONE PERSON. PART OF THE FAMILY.</p><h1 id="member-name">{{ $fullName }}</h1><div class="mp-identity-tags"><span><x-dashboard-icon name="groups"/>{{ $member->bacenta?->bacenta_name ?? 'No Bacenta assigned' }}</span><span><x-dashboard-icon name="heart"/>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</span></div></div>
+        <div class="mp-identity-copy"><p class="db-eyebrow">ONE PERSON. PART OF THE FAMILY.</p><h1 id="member-name">{{ $fullName }} <x-member-leader-badge :member="$member"/></h1><div class="mp-identity-tags"><span><x-dashboard-icon name="groups"/>{{ $member->bacenta?->bacenta_name ?? 'No Bacenta assigned' }}</span><span><x-dashboard-icon name="heart"/>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</span></div></div>
     </div>
     <div class="mp-hero-actions"><a class="db-button mp-edit-button" href="#edit-member" data-edit-member><x-dashboard-icon name="edit"/>Edit member</a><a class="mp-hero-log" href="{{ route($attendanceRoute, $member->id) }}">View attendance log <x-dashboard-icon name="arrow"/></a></div>
     <div class="mp-hero-footer"><span><x-dashboard-icon name="heart"/>Known by name. Cared for with love.</span><span>Registered {{ $formatDate($member->created_at) }}</span></div>
 </section>
 
 <div class="mp-stats">
-    <div><span class="mp-stat-icon"><x-dashboard-icon name="chart"/></span><div><p>Attendance this month</p><strong>{{ $hasReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><small>{{ $hasReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services' : 'No reports yet this month' }}</small></div></div>
+    <div><span class="mp-stat-icon"><x-dashboard-icon name="chart"/></span><div><p>Attendance this month</p><strong>{{ $hasConfirmedReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><small>{{ $hasConfirmedReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services' : ($hasReports ? 'Awaiting member details' : 'No reports yet this month') }}</small></div></div>
     <div><span class="mp-stat-icon mp-stat-sand"><x-dashboard-icon name="calendar"/></span><div><p>Date joined</p><strong class="mp-stat-date">{{ $formatDate($member->joined_at) }}</strong><small>Part of our church family</small></div></div>
     <div><span class="mp-stat-icon"><x-dashboard-icon name="heart"/></span><div><p>Last visit</p><strong class="mp-stat-date">{{ $formatDate($member->last_visited_at) }}</strong><small>As recorded on their profile</small></div></div>
 </div>
@@ -57,19 +58,19 @@
     <aside class="mp-attendance" aria-labelledby="member-attendance-heading">
         <div class="mp-attendance-title"><p class="db-eyebrow">SHOWING UP. GROWING TOGETHER.</p><span>{{ now()->format('F Y') }}</span></div>
         <h2 id="member-attendance-heading">Every gathering matters.</h2>
-        <div class="mp-attendance-ring" style="--attendance: {{ $attendanceSummary['percentage'] }}%"><div><strong>{{ $hasReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><span>{{ $hasReports ? 'attendance' : 'awaiting reports' }}</span></div></div>
-        <div class="mp-attendance-level"><span>{{ $hasReports ? $attendanceSummary['level'] : 'A fresh chapter.' }}</span><p>{{ $hasReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services attended this month.' : 'Attendance will appear when this Bacenta submits a report.' }}</p></div>
+        <div class="mp-attendance-ring" style="--attendance: {{ $attendanceSummary['percentage'] }}%"><div><strong>{{ $hasConfirmedReports ? $attendanceSummary['percentage'].'%' : '—' }}</strong><span>{{ $hasConfirmedReports ? 'attendance' : ($hasReports ? 'unconfirmed' : 'awaiting reports') }}</span></div></div>
+        <div class="mp-attendance-level"><span>{{ $hasReports ? $attendanceSummary['level'] : 'A fresh chapter.' }}</span><p>{{ $hasConfirmedReports ? $attendanceSummary['attendedServices'].' of '.$attendanceSummary['totalServices'].' reported services attended this month.' : ($hasReports ? 'Reports exist, but member attendance cannot yet be confirmed.' : 'Attendance will appear when this Bacenta submits a report.') }}</p></div>
         @if($hasReports)
             <div class="mp-recent-heading"><h3>Recent services</h3><span>This month</span></div>
             <ul class="mp-recent-services">
                 @foreach($attendanceSummary['recentAttendance'] as $report)
-                    @php($wasPresent = in_array((int) $member->id, $report->presentMemberIds(), true))
-                    <li><span class="mp-report-dot {{ $wasPresent ? 'is-present' : '' }}"></span><div><strong>{{ $report->service?->name ?? 'Service' }}</strong><span>{{ $formatDate($report->service_date) }}</span></div><small>{{ $wasPresent ? 'Present' : 'Absent' }}</small></li>
+                    @php($wasPresent = $report['status'] === 'present')
+                    <li><span class="mp-report-dot {{ $wasPresent ? 'is-present' : '' }}"></span><div><strong>{{ $report['service_name'] }}</strong><span>{{ $formatDate($report['date']) }}</span></div><small>{{ $report['status_label'] }}</small></li>
                 @endforeach
             </ul>
         @endif
         <a class="db-button mp-attendance-link" href="{{ route($attendanceRoute, $member->id) }}">Full attendance log <x-dashboard-icon name="arrow"/></a>
-        <p class="mp-attendance-note">Based on submitted Bacenta reports. Unreported services are excluded.</p>
+        <p class="mp-attendance-note">Based on submitted Bacenta reports. Unreported services and unconfirmed attendance are excluded from the percentage.</p>
     </aside>
 </div>
 
@@ -88,6 +89,12 @@
     </form>
 </details>
 
+<section class="bo-panel leadership-panels"><p class="db-eyebrow">CALLED TO CARE</p><h2>Church shepherd</h2>
+<form action="{{ route($memberProfileIsAdmin ? 'member.shepherd' : 'members.shepherd', $member->id) }}" method="POST">@csrf @method('PATCH')
+<x-form-toggle name="is_shepherd" label="Recognise as a shepherd" description="Include this member in the church shepherd directory and totals." :value="$member->is_shepherd"/>
+<button class="db-button db-button-primary" type="submit">Save shepherd status</button></form></section>
+@include('members.transfer-history')
+
 <dialog class="mp-photo-dialog" data-photo-dialog @if($errors->photo->any()) data-open-on-load @endif aria-labelledby="photo-dialog-heading">
     <button type="button" class="mp-dialog-close" data-close-photo aria-label="Close photo editor">×</button>
     <p class="db-eyebrow">A FAMILIAR FACE</p><h2 id="photo-dialog-heading">Update member photo.</h2><p>Choose a clear photo of {{ $member->first_name }}.</p>
@@ -95,8 +102,10 @@
         @csrf
         <input type="hidden" name="member_id" value="{{ $member->id }}">
         <div class="fl-photo-preview"><span>{{ $initials }}</span><img alt="New member photo preview" data-photo-preview hidden></div>
-        <label for="profile_picture" class="db-sr-only">New member photo</label><input id="profile_picture" type="file" name="profile_picture" accept="image/jpeg,image/png" required data-photo-input aria-describedby="photo-hint photo-feedback">
-        <p id="photo-hint" class="fl-field-hint">JPG or PNG, up to 2 MB.</p><p id="photo-feedback" class="fl-field-hint" data-photo-feedback aria-live="polite"></p>
+        <x-photo-guidance/>
+        <label for="profile_picture" class="db-sr-only">New member photo</label><input id="profile_picture" type="file" name="profile_picture" accept="image/*" required data-photo-input aria-describedby="photo-hint photo-feedback">
+        <p id="photo-feedback" class="fl-field-hint" data-photo-feedback aria-live="polite"></p>
+        <button type="button" class="db-text-link photo-clear" data-clear-photo hidden>Clear selection</button>
         @foreach($errors->photo->all() as $error)<p class="fl-field-error" role="alert">{{ $error }}</p>@endforeach
         <button type="submit" class="db-button db-button-primary fl-save"><x-dashboard-icon name="check"/>Save photo</button>
     </form>

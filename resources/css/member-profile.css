@@ -5,13 +5,14 @@
 .mp-hero::after { content:''; position:absolute; pointer-events:none; width:370px; height:370px; border:1px solid #e3edcf12; border-radius:50%; right:-80px; top:-210px; box-shadow:0 0 0 50px #e3edcf06,0 0 0 100px #e3edcf04; }
 .mp-identity { display:flex; align-items:center; gap:26px; min-width:0; z-index:1; }
 .mp-portrait { position:relative; flex:none; display:grid; place-items:center; width:114px; height:114px; border:5px solid #ffffff19; border-radius:50%; background:#dfe8ce; color:#45603d; }
-.mp-portrait > span { font-family:Georgia,serif; font-size:40px; letter-spacing:-2px; }
-.mp-portrait > img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.mp-portrait-crop { position:relative; display:grid; place-items:center; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden; border-radius:50%; isolation:isolate; }
+.mp-portrait-crop .member-photo-fallback { font-family:Georgia,serif; font-size:40px; letter-spacing:-2px; }
 .mp-camera { position:absolute; display:grid; place-items:center; width:36px; height:36px; right:-4px; bottom:-3px; border:3px solid #244035; border-radius:50%; background:#f3f6e9; color:#48613c; cursor:pointer; }
 .mp-camera svg { width:17px; height:17px; }
 .mp-camera:hover { background:#dfe8ce; }
 .mp-identity-copy { min-width:0; }
 .mp-identity .db-eyebrow { margin-bottom:12px; font-size:8px; letter-spacing:1.7px; color:#b8cba3; }
+.mp-identity h1 .member-leader-badge { font-family:Arial,sans-serif; vertical-align:middle; transform:translateY(-5px); }
 .mp-identity h1 { margin:0 0 16px; font-family:Georgia,'Times New Roman',serif; font-size:clamp(30px,3.3vw,44px); font-weight:400; letter-spacing:-1.4px; line-height:1.12; overflow-wrap:anywhere; }
 .mp-identity-tags { display:flex; flex-wrap:wrap; gap:8px; }
 .mp-identity-tags > span { display:flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid #d8e5c426; border-radius:6px; color:#d4dfc7; font-size:10px; overflow-wrap:anywhere; min-width:0; }
@@ -113,7 +114,8 @@
     .mp-hero { padding:28px 26px 0; gap:24px; }
     .mp-portrait { width:94px; height:94px; }
     .mp-identity { gap:18px; }
-    .mp-identity h1 { font-size:34px; }
+    .mp-identity h1 .member-leader-badge { font-family:Arial,sans-serif; vertical-align:middle; transform:translateY(-5px); }
+.mp-identity h1 { font-size:34px; }
     .mp-hero-actions { max-width:150px; }
     .mp-stats > div { padding:22px 18px; gap:12px; }
     .mp-stat-icon { width:32px; height:32px; }
@@ -143,8 +145,9 @@
     .mp-hero { padding:28px 22px 0; border-radius:16px; gap:24px; }
     .mp-identity { flex-direction:column; align-items:flex-start; gap:20px; }
     .mp-portrait { width:88px; height:88px; }
-    .mp-portrait > span { font-size:32px; }
-    .mp-identity h1 { font-size:36px; }
+    .mp-portrait-crop .member-photo-fallback { font-size:32px; }
+    .mp-identity h1 .member-leader-badge { font-family:Arial,sans-serif; vertical-align:middle; transform:translateY(-5px); }
+.mp-identity h1 { font-size:36px; }
     .mp-identity .db-eyebrow { font-size:7px; letter-spacing:1.3px; }
     .mp-identity-tags { gap:6px; }
     .mp-identity-tags > span { font-size:10px; }
