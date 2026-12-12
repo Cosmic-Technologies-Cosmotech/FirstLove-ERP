@@ -36,6 +36,12 @@ class MemberController extends Controller
         return to_route('member.details', $id)->with('success', 'Shepherd status updated.');
     }
 
+    public function search(Request $request, \App\Services\MemberSearch $search)
+    {
+        $data = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'bacenta_id' => ['nullable', 'integer', 'exists:bacentas,id']]);
+        return response()->json($search->search($data['q'] ?? '', isset($data['bacenta_id']) ? (int) $data['bacenta_id'] : null));
+    }
+
     public function index()
     {
         $members = Member::with(['bacenta', 'fellowship'])->orderBy('first_name')->paginate(20);

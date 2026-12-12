@@ -71,6 +71,24 @@ class BacentaInsightsTest extends TestCase
         $this->assertFalse($member->fresh()->is_shepherd);
     }
 
+    public function test_member_search_is_scoped_bounded_and_admin_only(): void
+    {
+        $a = $this->group('Alpha');
+        $b = $this->group('Beta');
+        foreach (range(1, 25) as $number) {
+            Member::create(['first_name' => 'Jane', 'last_name' => 'Smith', 'phone' => '123'.$number, 'bacenta_id' => $a->id]);
+        }
+        Member::create(['first_name' => 'Jane', 'last_name' => 'Other', 'phone' => '999', 'bacenta_id' => $b->id]);
+        $this->actingAs(User::factory()->create());
+        $this->getJson(route('member.search', ['q' => 'Ja Sm', 'bacenta_id' => $a->id]))
+            ->assertOk()->assertJsonCount(20, 'results')->assertJsonPath('more', true);
+        $this->getJson(route('member.search', ['q' => 'Ja Sm', 'bacenta_id' => $b->id]))
+            ->assertOk()->assertJsonCount(0, 'results');
+        $this->getJson(route('member.search', ['q' => '%']))->assertOk()->assertJsonCount(0, 'results');
+        auth('web')->logout();
+        $this->actingAs($b, 'bacenta')->getJson(route('member.search'))->assertUnauthorized();
+    }
+
     public function test_other_bacenta_cannot_transfer_member(): void
     {
         $a = $this->group('Alpha');

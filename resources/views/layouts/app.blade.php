@@ -48,5 +48,6 @@
         <footer class="db-footer"><span>First Love Arusha</span><span>SSMG · Shabby shepherding must go. Every person known, every story shepherded. <span aria-hidden="true">♡</span></span></footer>
     </div>
     @stack('scripts')
+@include('components.page-loader')
 </body>
 </html>

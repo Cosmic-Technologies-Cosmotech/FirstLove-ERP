@@ -35,6 +35,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/shepherds', [MemberController::class, 'shepherds'])->name('shepherds.index');
         Route::patch('/members/{id}/shepherd', [MemberController::class, 'shepherd'])->name('member.shepherd');
 
+        Route::get('/member-search', [MemberController::class, 'search'])->middleware('throttle:90,1')->name('member.search');
+
         // MEMBER CONTROLLER ROUTES
         Route::get('/members', [MemberController::class, 'index'])->name('member.index');
         Route::post('/member-store', [MemberController::class, 'store'])->name('member.store');

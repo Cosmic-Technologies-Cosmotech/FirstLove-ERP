@@ -1,0 +1,1 @@
+<div class="fl-page-loader" data-page-loader hidden role="status" aria-live="polite"><div class="fl-loader-card"><div class="fl-loader-orbit"><img src="{{ asset('images/login_logo.png') }}" alt="First Love" width="64" height="64"></div><strong>A moment of care.</strong><p>Loading, please wait…</p><button type="button" data-loader-dismiss hidden>Return to page</button></div></div>

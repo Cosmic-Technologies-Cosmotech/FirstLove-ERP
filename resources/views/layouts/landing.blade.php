@@ -6,7 +6,7 @@
     @include('layouts.favicon')
     <title>@yield('title', 'First Love Arusha')</title>
     <meta name="description" content="@yield('description', 'First Love Arusha church portal.')">
-    @vite('resources/css/app.css') <!-- Tailwind CSS -->
+    @vite(['resources/css/app.css', 'resources/js/app.js']) <!-- Tailwind CSS -->
     <style>
         html { scroll-behavior: smooth; }
     </style>
@@ -17,5 +17,6 @@
 
     <footer class="ssmg-public-note">SSMG · Shabby shepherding must go. Every person known, every story shepherded.</footer>
 
+@include('components.page-loader')
 </body>
 </html>

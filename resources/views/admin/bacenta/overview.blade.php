@@ -8,7 +8,7 @@
 <div class="bo-columns leadership-panels">
 <section class="bo-panel"><p class="db-eyebrow">LEADERSHIP AND CARE</p><h2>Assign a Bacenta leader</h2>
 <form method="POST" action="{{ route('bacenta.leader', $bacenta->id) }}">@csrf @method('PATCH')
-<x-form-field name="bacenta_leader_id" label="Leader"><select id="bacenta_leader_id" name="bacenta_leader_id"><option value="">No leader assigned</option>@foreach($leaderCandidates as $candidate)<option value="{{ $candidate->id }}" @selected((string) old('bacenta_leader_id', $bacenta->bacenta_leader_id) === (string) $candidate->id)>{{ $candidate->first_name }} {{ $candidate->last_name }}</option>@endforeach</select></x-form-field>
+<x-form-field name="bacenta_leader_id" label="Leader"><x-member-select :selected="$selectedLeader" :bacenta-id="$bacenta->id" /></x-form-field>
 <p class="bo-footnote">Choose a member of this Bacenta. Shepherd status is managed separately on their profile.</p><button class="db-button db-button-primary" type="submit">Save leader</button></form></section>
 <section class="bo-panel shepherd-summary"><div><p class="db-eyebrow">SHEPHERDING THIS FAMILY</p><h2>Bacenta shepherds</h2><p>Flagged members belonging to {{ $bacenta->bacenta_name }}.</p></div><strong>{{ number_format($totalShepherds) }}</strong><a class="db-button db-button-secondary" href="{{ route('shepherds.index', ['bacenta_id' => $bacenta->id]) }}">View shepherds <x-dashboard-icon name="arrow"/></a></section>
 </div>

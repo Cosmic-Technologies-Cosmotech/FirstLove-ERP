@@ -17,11 +17,12 @@ class BacentaController extends Controller
     public function index(Request $request)
     {
         $bacentas = Bacenta::with('leader')->withCount('members')->orderBy('bacenta_name')->paginate(12)->withQueryString();
-        $leaders = Member::orderBy('first_name')->get(['id', 'first_name', 'last_name']);
+        $leaders = collect();
         $editing = $request->filled('edit') ? Bacenta::findOrFail($request->integer('edit')) : null;
+        $selectedLeader = Member::find(old('bacenta_leader_id', $editing?->bacenta_leader_id));
         $activeCount = Bacenta::where('is_active', true)->count();
 
-        return view('admin.bacenta.bacenta_list', compact('bacentas', 'leaders', 'editing', 'activeCount'));
+        return view('admin.bacenta.bacenta_list', compact('bacentas', 'leaders', 'editing', 'activeCount', 'selectedLeader'));
     }
 
     public function eachBacentaMember(Request $request, $id)
@@ -35,7 +36,7 @@ class BacentaController extends Controller
     public function overview($id, BacentaInsights $insights)
     {
         $bacenta = Bacenta::with('leader')->withCount('members')->findOrFail($id);
-        return view('admin.bacenta.overview', ['bacenta' => $bacenta, 'leaderCandidates' => $bacenta->members()->orderBy('first_name')->get()] + $insights->build($bacenta));
+        return view('admin.bacenta.overview', ['bacenta' => $bacenta, 'selectedLeader' => $bacenta->members()->find(old('bacenta_leader_id', $bacenta->bacenta_leader_id))] + $insights->build($bacenta));
     }
 
     public function assignLeader(Request $request, $id)

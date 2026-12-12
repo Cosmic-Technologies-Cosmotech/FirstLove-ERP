@@ -23,7 +23,7 @@
             @if($editing)<input type="hidden" name="id" value="{{ $editing->id }}">@endif
             <x-form-input name="bacenta_name" label="Bacenta name" :value="$editing?->bacenta_name" required maxlength="255" placeholder="e.g. Njiro Bacenta"/>
             <x-form-input name="location" label="Location" :value="$editing?->location" required maxlength="255" placeholder="Area or meeting location"/>
-            <x-form-field name="bacenta_leader_id" label="Bacenta leader"><select name="bacenta_leader_id" id="bacenta_leader_id"><option value="">Assign a leader later</option>@foreach($leaders as $leader)<option value="{{ $leader->id }}" @selected((string) old('bacenta_leader_id', $editing?->bacenta_leader_id) === (string) $leader->id)>{{ $leader->first_name }} {{ $leader->last_name }}</option>@endforeach</select></x-form-field>
+            <x-form-field name="bacenta_leader_id" label="Bacenta leader"><x-member-select :selected="$selectedLeader" /></x-form-field>
             <x-form-toggle name="is_active" label="Active Bacenta" description="Available when assigning new members." :value="$editing?->is_active ?? true"/>
             <div class="fl-form-divider"><span>Login details</span></div>
             <x-form-input name="username" label="Username" :value="$editing?->username" required maxlength="255" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Unique Bacenta username"/>
