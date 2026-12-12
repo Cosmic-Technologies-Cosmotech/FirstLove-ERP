@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Services\MemberPhoto;
 use App\Services\MemberAttendanceHistory;
+use App\Services\MemberTransfers;
+use App\Models\MemberTransfer;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
@@ -89,14 +91,15 @@ class MemberController extends Controller
         $bacentas = Bacenta::orderBy('bacenta_name')->get();
         $ministries = Ministry::orderBy('name')->get();
         $attendanceSummary = app(MemberAttendanceHistory::class)->monthSummary($member);
+        $transferHistory = MemberTransfer::with(['fromBacenta', 'toBacenta', 'fromMinistry', 'toMinistry', 'bacentaActor', 'adminActor'])->where('member_id', $member->id)->orderByDesc('transferred_at')->paginate(10, ['*'], 'transfers_page');
 
-        return view('admin.member.details', compact('member', 'bacentas', 'ministries', 'attendanceSummary'));
+        return view('admin.member.details', compact('member', 'bacentas', 'ministries', 'attendanceSummary', 'transferHistory'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, MemberTransfers $transfers)
     {
         $member = Member::findOrFail($id);
         $validatedData = $request->validate([
@@ -128,8 +131,22 @@ class MemberController extends Controller
         $validatedData['baptized'] = $request->boolean('baptized');
         $validatedData['nbs_certified'] = $request->boolean('nbs_certified');
 
+        $transfers->transfer($member, ['bacenta_id' => $validatedData['bacenta_id'], 'ministry' => $validatedData['ministry'] ?? null], 'web', auth('web')->id(), true);
+        unset($validatedData['bacenta_id'], $validatedData['ministry']);
         $member->update($validatedData);
         return redirect()->route('member.details', $member->id)->with('success', 'Member updated successfully.');
+    }
+
+    public function transfer(Request $request, $id, MemberTransfers $transfers)
+    {
+        $member = Member::findOrFail($id);
+        $data = $request->validate([
+            'bacenta_id' => ['required', 'integer', 'exists:bacentas,id'],
+            'ministry' => ['nullable', 'integer', 'exists:ministries,id'],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $transfers->transfer($member, $data, 'web', auth('web')->id());
+        return to_route('member.details', $member->id)->with('success', 'Member transfer saved and added to their history.');
     }
 
     public function change_profile_image(Request $request)

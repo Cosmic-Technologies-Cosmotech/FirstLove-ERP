@@ -45,7 +45,7 @@
             @yield('content')
             {{ $slot ?? '' }}
         </main>
-        <footer class="db-footer"><span>First Love Arusha</span><span>Serving our church family, together. <span aria-hidden="true">♡</span></span></footer>
+        <footer class="db-footer"><span>First Love Arusha</span><span>SSMG · Shabby shepherding must go. Every person known, every story shepherded. <span aria-hidden="true">♡</span></span></footer>
     </div>
     @stack('scripts')
 </body>

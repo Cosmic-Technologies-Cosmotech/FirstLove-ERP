@@ -12,6 +12,7 @@
 .mp-camera:hover { background:#dfe8ce; }
 .mp-identity-copy { min-width:0; }
 .mp-identity .db-eyebrow { margin-bottom:12px; font-size:8px; letter-spacing:1.7px; color:#b8cba3; }
+.mp-identity h1 .member-leader-badge { font-family:Arial,sans-serif; vertical-align:middle; transform:translateY(-5px); }
 .mp-identity h1 { margin:0 0 16px; font-family:Georgia,'Times New Roman',serif; font-size:clamp(30px,3.3vw,44px); font-weight:400; letter-spacing:-1.4px; line-height:1.12; overflow-wrap:anywhere; }
 .mp-identity-tags { display:flex; flex-wrap:wrap; gap:8px; }
 .mp-identity-tags > span { display:flex; align-items:center; gap:7px; padding:6px 10px; border:1px solid #d8e5c426; border-radius:6px; color:#d4dfc7; font-size:10px; overflow-wrap:anywhere; min-width:0; }
@@ -113,7 +114,8 @@
     .mp-hero { padding:28px 26px 0; gap:24px; }
     .mp-portrait { width:94px; height:94px; }
     .mp-identity { gap:18px; }
-    .mp-identity h1 { font-size:34px; }
+    .mp-identity h1 .member-leader-badge { font-family:Arial,sans-serif; vertical-align:middle; transform:translateY(-5px); }
+.mp-identity h1 { font-size:34px; }
     .mp-hero-actions { max-width:150px; }
     .mp-stats > div { padding:22px 18px; gap:12px; }
     .mp-stat-icon { width:32px; height:32px; }
@@ -144,7 +146,8 @@
     .mp-identity { flex-direction:column; align-items:flex-start; gap:20px; }
     .mp-portrait { width:88px; height:88px; }
     .mp-portrait-crop .member-photo-fallback { font-size:32px; }
-    .mp-identity h1 { font-size:36px; }
+    .mp-identity h1 .member-leader-badge { font-family:Arial,sans-serif; vertical-align:middle; transform:translateY(-5px); }
+.mp-identity h1 { font-size:36px; }
     .mp-identity .db-eyebrow { font-size:7px; letter-spacing:1.3px; }
     .mp-identity-tags { gap:6px; }
     .mp-identity-tags > span { font-size:10px; }

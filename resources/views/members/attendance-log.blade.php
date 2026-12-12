@@ -11,7 +11,7 @@
 <section class="ml-hero" aria-labelledby="member-log-name">
     <div class="ml-identity">
         <div class="ml-portrait"><x-member-photo :member="$member" :alt="$fullName" :lazy="false"/></div>
-        <div><p class="db-eyebrow">EVERY GATHERING. PART OF THEIR STORY.</p><h1 id="member-log-name">{{ $fullName }}</h1>
+        <div><p class="db-eyebrow">EVERY GATHERING. PART OF THEIR STORY.</p><h1 id="member-log-name">{{ $fullName }} <x-member-leader-badge :member="$member"/></h1>
             <div class="ml-family"><span><x-dashboard-icon name="groups"/>{{ $member->bacenta?->bacenta_name ?? 'No Bacenta assigned' }}</span><span><x-dashboard-icon name="heart"/>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</span></div>
         </div>
     </div>

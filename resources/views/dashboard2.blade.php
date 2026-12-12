@@ -111,7 +111,7 @@
                     <tbody>
                         @foreach ($recentMembers as $member)
                             <tr>
-                                <td><a class="db-person" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $member->id) }}"><span class="db-avatar db-avatar-{{ $loop->index % 3 }}">{{ mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1)) }}</span><span><strong>{{ $member->first_name }} {{ $member->last_name }}</strong><small>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</small><small class="db-mobile-group">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span></a></td>
+                                <td><a class="db-person" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $member->id) }}"><span class="db-avatar db-avatar-{{ $loop->index % 3 }}">{{ mb_strtoupper(mb_substr($member->first_name, 0, 1).mb_substr($member->last_name, 0, 1)) }}</span><span><strong>{{ $member->first_name }} {{ $member->last_name }} <x-member-leader-badge :member="$member"/></strong><small>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</small><small class="db-mobile-group">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span></a></td>
                                 <td class="db-group-column"><span class="db-group-badge">{{ $member->bacenta?->bacenta_name ?? 'Unassigned' }}</span></td>
                                 <td class="db-added-date">{{ $member->created_at?->format('d M Y') ?? '—' }}</td>
                             </tr>
@@ -130,7 +130,7 @@
         @forelse ($birthdays as $birthday)
             <a class="db-birthday" href="{{ route($isAdmin ? 'member.details' : 'members.detail', $birthday['member']->id) }}">
                 <span class="db-birthday-date"><strong>{{ $birthday['date']->format('d') }}</strong><small>{{ $birthday['date']->format('M') }}</small></span>
-                <span class="db-birthday-name"><strong>{{ $birthday['member']->first_name }} {{ $birthday['member']->last_name }}</strong><small>{{ $birthday['member']->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span>
+                <span class="db-birthday-name"><strong>{{ $birthday['member']->first_name }} {{ $birthday['member']->last_name }} <x-member-leader-badge :member="$birthday['member']"/></strong><small>{{ $birthday['member']->bacenta?->bacenta_name ?? 'Unassigned' }}</small></span>
                 <span class="db-birthday-when {{ $birthday['days'] === 0 ? 'is-today' : '' }}">{{ $birthday['days'] === 0 ? 'Today!' : ($birthday['days'] === 1 ? 'Tomorrow' : 'In '.$birthday['days'].' days') }}</span>
             </a>
         @empty

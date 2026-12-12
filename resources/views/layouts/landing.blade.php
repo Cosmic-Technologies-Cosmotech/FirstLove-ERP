@@ -15,5 +15,7 @@
 
     @yield('content')
 
+    <footer class="ssmg-public-note">SSMG · Shabby shepherding must go. Every person known, every story shepherded.</footer>
+
 </body>
 </html>

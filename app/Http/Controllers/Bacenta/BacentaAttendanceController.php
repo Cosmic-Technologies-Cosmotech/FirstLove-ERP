@@ -19,7 +19,7 @@ class BacentaAttendanceController extends Controller
     {
         $context = $this->context($request);
         $bacenta = $context['bacenta'];
-        $myMembers = Member::with('fellowship')->where('bacenta_id', $bacenta->id)->orderBy('first_name')->orderBy('id')->get();
+        $myMembers = Member::with(['fellowship', 'bacenta'])->where('bacenta_id', $bacenta->id)->orderBy('first_name')->orderBy('id')->get();
         $records = $this->reports($context)->get();
         $currentReport = $records->first();
         $memberIds = $myMembers->pluck('id');
@@ -84,7 +84,7 @@ class BacentaAttendanceController extends Controller
         $context = $this->context($request, true);
         $records = $this->reports($context)->get();
         $ids = $records->flatMap(fn ($report) => $report->presentMemberIds())->unique();
-        $members = Member::with('fellowship')->where('bacenta_id', $context['bacenta']->id)->whereIn('id', $ids)
+        $members = Member::with(['fellowship', 'bacenta'])->where('bacenta_id', $context['bacenta']->id)->whereIn('id', $ids)
             ->orderBy('first_name')->orderBy('id')->paginate(25)->withQueryString();
         $reportedTotal = $records->isNotEmpty() ? (int) $records->sum('member_count') : null;
 

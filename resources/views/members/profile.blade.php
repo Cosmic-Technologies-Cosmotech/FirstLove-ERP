@@ -20,7 +20,7 @@
             <div class="mp-portrait-crop"><x-member-photo :member="$member" :alt="$fullName" :lazy="false"/></div>
             <button type="button" class="mp-camera" data-open-photo aria-label="Change photo for {{ $fullName }}"><x-dashboard-icon name="camera"/></button>
         </div>
-        <div class="mp-identity-copy"><p class="db-eyebrow">ONE PERSON. PART OF THE FAMILY.</p><h1 id="member-name">{{ $fullName }}</h1><div class="mp-identity-tags"><span><x-dashboard-icon name="groups"/>{{ $member->bacenta?->bacenta_name ?? 'No Bacenta assigned' }}</span><span><x-dashboard-icon name="heart"/>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</span></div></div>
+        <div class="mp-identity-copy"><p class="db-eyebrow">ONE PERSON. PART OF THE FAMILY.</p><h1 id="member-name">{{ $fullName }} <x-member-leader-badge :member="$member"/></h1><div class="mp-identity-tags"><span><x-dashboard-icon name="groups"/>{{ $member->bacenta?->bacenta_name ?? 'No Bacenta assigned' }}</span><span><x-dashboard-icon name="heart"/>{{ $member->fellowship?->name ?? 'No Sonta assigned' }}</span></div></div>
     </div>
     <div class="mp-hero-actions"><a class="db-button mp-edit-button" href="#edit-member" data-edit-member><x-dashboard-icon name="edit"/>Edit member</a><a class="mp-hero-log" href="{{ route($attendanceRoute, $member->id) }}">View attendance log <x-dashboard-icon name="arrow"/></a></div>
     <div class="mp-hero-footer"><span><x-dashboard-icon name="heart"/>Known by name. Cared for with love.</span><span>Registered {{ $formatDate($member->created_at) }}</span></div>
@@ -88,6 +88,8 @@
         <div class="fl-form-actions"><p>A little care keeps our family connected.</p><a class="db-button db-button-secondary" href="{{ route($profileRoute, $member->id) }}">Cancel</a><button type="submit" class="db-button db-button-primary"><x-dashboard-icon name="check"/>Save changes</button></div>
     </form>
 </details>
+
+@include('members.transfer-history')
 
 <dialog class="mp-photo-dialog" data-photo-dialog @if($errors->photo->any()) data-open-on-load @endif aria-labelledby="photo-dialog-heading">
     <button type="button" class="mp-dialog-close" data-close-photo aria-label="Close photo editor">×</button>

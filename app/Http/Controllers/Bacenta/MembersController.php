@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Bacenta;
 
 use App\Services\MemberPhoto;
 use App\Services\MemberAttendanceHistory;
+use App\Services\MemberTransfers;
+use App\Models\MemberTransfer;
+use App\Models\Bacenta;
 use Illuminate\Validation\Rule;
 use App\Models\Member;
 use App\Models\Ministry;
@@ -85,9 +88,11 @@ class MembersController extends Controller
         $bacenta = auth()->guard('bacenta')->user();
         abort_if((int) $member->bacenta_id !== (int) $bacenta->id, 403);
         $ministries = Ministry::orderBy('name')->get();
+        $bacentas = Bacenta::where('is_active', true)->orderBy('bacenta_name')->get();
         $attendanceSummary = app(MemberAttendanceHistory::class)->monthSummary($member);
+        $transferHistory = MemberTransfer::with(['fromBacenta', 'toBacenta', 'fromMinistry', 'toMinistry', 'bacentaActor', 'adminActor'])->where('member_id', $member->id)->orderByDesc('transferred_at')->paginate(10, ['*'], 'transfers_page');
 
-        return view('bacenta.member.details', compact('member', 'bacenta', 'ministries', 'attendanceSummary'));
+        return view('bacenta.member.details', compact('member', 'bacenta', 'bacentas', 'ministries', 'attendanceSummary', 'transferHistory'));
     }
 
     public function attendanceLog(Request $request, $id, MemberAttendanceHistory $history)
@@ -98,7 +103,7 @@ class MembersController extends Controller
         return view('bacenta.member.attendance_log', ['member' => $member] + $history->page($member, $request, false));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, MemberTransfers $transfers)
     {
         $member = Member::where('bacenta_id', auth()->guard('bacenta')->id())->findOrFail($id);
         $request->merge(['bacenta_id' => auth()->guard('bacenta')->id()]);
@@ -131,7 +136,25 @@ class MembersController extends Controller
         $validatedData['baptized'] = $request->boolean('baptized');
         $validatedData['nbs_certified'] = $request->boolean('nbs_certified');
 
+        $transfers->transfer($member, ['ministry' => $validatedData['ministry'] ?? null], 'bacenta', auth('bacenta')->id(), true);
+        unset($validatedData['bacenta_id'], $validatedData['ministry']);
         $member->update($validatedData);
         return redirect()->route('members.detail', $member->id)->with('success', 'Member updated successfully.');
+    }
+
+    public function transfer(Request $request, $id, MemberTransfers $transfers)
+    {
+        $bacentaId = auth('bacenta')->id();
+        $member = Member::where('bacenta_id', $bacentaId)->findOrFail($id);
+        $data = $request->validate([
+            'bacenta_id' => ['required', 'integer', 'exists:bacentas,id'],
+            'ministry' => ['nullable', 'integer', 'exists:ministries,id'],
+            'note' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $movedToAnotherBacenta = $transfers->transfer($member, $data, 'bacenta', $bacentaId);
+        if ($movedToAnotherBacenta) {
+            return to_route('members.index')->with('success', 'Member transferred and added to their history.');
+        }
+        return to_route('members.detail', $member->id)->with('success', 'Member transfer saved and added to their history.');
     }
 }
