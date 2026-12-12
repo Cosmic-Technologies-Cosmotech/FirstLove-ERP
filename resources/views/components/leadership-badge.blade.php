@@ -2,10 +2,10 @@
 @php($label = ['bacenta' => 'Bacenta leader', 'sonta' => 'Sonta leader', 'shepherd' => 'Church shepherd'][$role] ?? null)
 @if($label)
 <span class="member-leader-badge role-{{ $role }}" tabindex="0" aria-label="{{ $label }}" data-role-label="{{ $label }}">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-@if($role === 'bacenta')<path d="M10 3h4v5h5v4h-5v9h-4v-9H5V8h5Z"/>
-@elseif($role === 'sonta')<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
-@else<circle cx="9" cy="5" r="2.5"/><path d="M5 21l1-10a3 3 0 0 1 6 0l2 10ZM6 13l-3 4m9-4 5-2M18 21V5a2.5 2.5 0 1 1 3-2.5"/>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+@if($role === 'bacenta')<path d="M10.5 3h3v5.5H19v3h-5.5V21h-3v-9.5H5v-3h5.5Z" fill="currentColor" stroke="none"/>
+@elseif($role === 'sonta')<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1M12 18v3M9 21h6"/>
+@else<circle cx="8" cy="5.5" r="2.5" fill="currentColor" stroke="none"/><path d="M4.5 20.5 6 12a2 2 0 0 1 4 0l1.5 8.5Z" fill="currentColor" stroke="none"/><path d="m10 12 4 2 3-2M17 21V5a2.5 2.5 0 0 1 5 0c0 1.4-1 2.5-2.3 2.5"/>
 @endif
 </svg><span class="role-tooltip">{{ $label }}</span></span>
 @endif
