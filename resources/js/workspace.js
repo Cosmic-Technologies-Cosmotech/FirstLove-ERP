@@ -1,7 +1,11 @@
 document.querySelectorAll('[data-member-photo]').forEach(image => {
     const showFallback = () => { image.hidden = true; };
+    const showPhoto = () => { image.hidden = false; };
     image.addEventListener('error', showFallback);
-    if (image.complete && image.naturalWidth === 0) showFallback();
+    image.addEventListener('load', showPhoto);
+    if (image.complete) {
+        image.naturalWidth > 0 ? showPhoto() : showFallback();
+    }
 });
 
 const photoInput = document.querySelector('[data-photo-input]');

@@ -126,6 +126,18 @@ class MemberPhotoTest extends TestCase
             ->assertSee('member-photo-fallback')->assertSee('JPG/JPEG or PNG only')->assertSee('4096')->assertSee('HEIC/HEIF')->assertSee('accept="image/*"', false);
         $this->get(route('member.create'))->assertOk()->assertSee('JPG/JPEG or PNG only')->assertSee('data-clear-photo');
     }
+
+    public function test_admin_and_bacenta_lists_and_profiles_use_the_same_saved_photo_url(): void
+    {
+        $photo = 'src="'.asset($this->member->profile_picture).'"';
+        foreach ([route('member.index'), route('bacenta.member', $this->bacenta), route('member.details', $this->member)] as $url) {
+            $this->get($url)->assertOk()->assertSee($photo, false)->assertSee('data-member-photo');
+        }
+        $this->actingAs($this->bacenta, 'bacenta');
+        foreach ([route('members.index'), route('members.detail', $this->member)] as $url) {
+            $this->get($url)->assertOk()->assertSee($photo, false)->assertSee('data-member-photo');
+        }
+    }
     public function test_storage_failure_does_not_replace_the_existing_photo(): void
     {
         File::makeDirectory($this->uploadRoot.'/blocked');
