@@ -89,12 +89,10 @@
     </form>
 </details>
 
-@if($memberProfileIsAdmin)
 <section class="bo-panel leadership-panels"><p class="db-eyebrow">CALLED TO CARE</p><h2>Church shepherd</h2>
-<form action="{{ route('member.shepherd', $member->id) }}" method="POST">@csrf @method('PATCH')
+<form action="{{ route($memberProfileIsAdmin ? 'member.shepherd' : 'members.shepherd', $member->id) }}" method="POST">@csrf @method('PATCH')
 <x-form-toggle name="is_shepherd" label="Recognise as a shepherd" description="Include this member in the church shepherd directory and totals." :value="$member->is_shepherd"/>
 <button class="db-button db-button-primary" type="submit">Save shepherd status</button></form></section>
-@endif
 @include('members.transfer-history')
 
 <dialog class="mp-photo-dialog" data-photo-dialog @if($errors->photo->any()) data-open-on-load @endif aria-labelledby="photo-dialog-heading">

@@ -27,6 +27,16 @@ class MembersController extends Controller
         return view('bacenta.member.member', compact('pageTitle', 'members'));
     }
 
+    public function shepherd(Request $request, $id)
+    {
+        $data = $request->validate(['is_shepherd' => ['required', 'boolean']]);
+        \Illuminate\Support\Facades\DB::transaction(function () use ($id, $data) {
+            $member = Member::where('bacenta_id', auth('bacenta')->id())->lockForUpdate()->findOrFail($id);
+            $member->update(['is_shepherd' => $data['is_shepherd']]);
+        });
+        return to_route('members.detail', $id)->with('success', 'Shepherd status updated.');
+    }
+
     public function shepherds()
     {
         $bacenta = auth('bacenta')->user();

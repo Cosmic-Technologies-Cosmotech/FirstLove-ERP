@@ -81,6 +81,7 @@ Route::prefix('bacenta')->group(function () {
 
     // ALL BACENTA ROUTES GOES HERE
     Route::middleware('auth:bacenta')->group(function () {
+        Route::patch('members/{id}/shepherd', [MembersController::class, 'shepherd'])->name('members.shepherd');
         Route::get('shepherds', [MembersController::class, 'shepherds'])->name('bacenta.shepherds');
         Route::get('dashboard', [DashboardController::class, 'index'])->name('bacenta.dashboard');
 

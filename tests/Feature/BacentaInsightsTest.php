@@ -105,6 +105,28 @@ class BacentaInsightsTest extends TestCase
         $this->get(route('bacenta.shepherds'))->assertOk()->assertDontSee('OwnShepherd')->assertSee('No shepherds found.');
     }
 
+    public function test_bacenta_can_manage_shepherd_status_only_for_current_members(): void
+    {
+        $this->withoutVite();
+        $a = $this->group('Alpha');
+        $b = $this->group('Beta');
+        $own = Member::create(['first_name' => 'OwnShepherd', 'last_name' => 'Test', 'phone' => '111', 'bacenta_id' => $a->id]);
+        $other = Member::create(['first_name' => 'OtherShepherd', 'last_name' => 'Test', 'phone' => '222', 'bacenta_id' => $b->id]);
+        $this->patchJson(route('members.shepherd', $own->id), ['is_shepherd' => 1])->assertUnauthorized();
+        $this->actingAs($a, 'bacenta')->get(route('members.detail', $own->id))->assertOk()->assertSee('Save shepherd status');
+        $this->patch(route('members.shepherd', $own->id), ['is_shepherd' => 1, 'bacenta_id' => $b->id])->assertRedirect(route('members.detail', $own->id));
+        $this->assertTrue($own->fresh()->is_shepherd);
+        $this->assertEquals($a->id, $own->fresh()->bacenta_id);
+        $this->get(route('bacenta.shepherds'))->assertSee('OwnShepherd');
+        $this->patch(route('members.shepherd', $own->id), ['is_shepherd' => 0])->assertRedirect();
+        $this->assertFalse($own->fresh()->is_shepherd);
+        $this->patch(route('members.shepherd', $other->id), ['is_shepherd' => 1])->assertNotFound();
+        $this->assertFalse($other->fresh()->is_shepherd);
+        $this->patchJson(route('members.shepherd', $own->id), ['is_shepherd' => 'invalid'])->assertUnprocessable();
+        $own->update(['bacenta_id' => $b->id]);
+        $this->patch(route('members.shepherd', $own->id), ['is_shepherd' => 1])->assertNotFound();
+    }
+
     public function test_other_bacenta_cannot_transfer_member(): void
     {
         $a = $this->group('Alpha');

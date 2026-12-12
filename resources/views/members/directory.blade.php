@@ -10,7 +10,7 @@
         @endforeach
         </tbody></table>
     @else
-        <div class="fl-empty"><span class="fl-card-icon"><x-dashboard-icon name="members"/></span><h3>{{ isset($directoryTitle) ? 'No shepherds found.' : 'Your family starts with a name.' }}</h3><p>{{ isset($directoryTitle) ? 'Members will appear here when an administrator marks them as shepherds on their profile.' : ($directoryGroup ? 'No members have been registered in this Bacenta yet.' : 'Add your first member to start building meaningful connections.') }}</p><a class="db-button db-button-primary" href="{{ route($memberDirectoryIsAdmin ? 'member.create' : 'members.create') }}">Add first member</a></div>
+        <div class="fl-empty"><span class="fl-card-icon"><x-dashboard-icon name="members"/></span><h3>{{ isset($directoryTitle) ? 'No shepherds found.' : 'Your family starts with a name.' }}</h3><p>{{ isset($directoryTitle) ? 'Members will appear here when an administrator or their Bacenta leader marks them as shepherds on their profile.' : ($directoryGroup ? 'No members have been registered in this Bacenta yet.' : 'Add your first member to start building meaningful connections.') }}</p><a class="db-button db-button-primary" href="{{ route($memberDirectoryIsAdmin ? 'member.create' : 'members.create') }}">Add first member</a></div>
     @endif
     <div class="fl-pagination">{{ $members->links() }}</div>
 </section>
