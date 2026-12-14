@@ -3,9 +3,11 @@ document.querySelectorAll('[data-member-photo]').forEach(image => {
     const showPhoto = () => { image.hidden = false; };
     image.addEventListener('error', showFallback);
     image.addEventListener('load', showPhoto);
-    if (image.complete) {
-        image.naturalWidth > 0 ? showPhoto() : showFallback();
-    }
+    // A deferred image may not have decoded yet. Only a real error hides it.
+    if (image.complete && image.naturalWidth > 0) showPhoto();
+    window.addEventListener('pageshow', () => {
+        if (image.complete && image.naturalWidth > 0) showPhoto();
+    });
 });
 
 const photoInput = document.querySelector('[data-photo-input]');
